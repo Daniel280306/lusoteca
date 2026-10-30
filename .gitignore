@@ -1,0 +1,29 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# google-java-format descarregado pelo format-code.sh
+.cache/
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+nbproject/
+nbbuild/
+nbdist/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Outros
+*.log
+.env
