@@ -68,4 +68,11 @@ public class Clube {
   public List<Exemplar> getExemplares() {
     return exemplares;
   }
+
+  /** Cria um exemplar novo de um título neste clube. O exemplar começa disponível. */
+  public Exemplar adicionarExemplar(String codigoBarras, Titulo titulo) {
+    Exemplar exemplar = new Exemplar(codigoBarras, titulo, this);
+    exemplares.add(exemplar);
+    return exemplar;
+  }
 }

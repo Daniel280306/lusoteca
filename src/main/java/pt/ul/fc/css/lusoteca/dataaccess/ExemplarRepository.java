@@ -14,4 +14,6 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
   /** O primeiro exemplar (pelo id) deste título, neste clube e neste estado, se houver. */
   Optional<Exemplar> findFirstByTituloAndClubeAndEstadoOrderByIdAsc(
       Titulo titulo, Clube clube, EstadoExemplar estado);
+
+  boolean existsByCodigoBarras(String codigoBarras);
 }
