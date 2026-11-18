@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
+import pt.ul.fc.css.lusoteca.business.exception.BusinessRuleException;
 
 /**
  * Uma cópia física de um título, num clube, identificada pelo código de barras. É o exemplar que se
@@ -69,5 +70,14 @@ public class Exemplar {
 
   public boolean isDisponivel() {
     return estado == EstadoExemplar.DISPONIVEL;
+  }
+
+  /** Retém o exemplar para uma reserva. Só um exemplar disponível pode ser reservado. */
+  public void reservar() {
+    if (!isDisponivel()) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está disponível (está " + estado + ")");
+    }
+    estado = EstadoExemplar.RESERVADO;
   }
 }
