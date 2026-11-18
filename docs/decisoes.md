@@ -53,3 +53,11 @@ A integração não é implementada nesta fase, mas o desenho já a prevê. A Lu
 - **Quando se avisa.** O momento é a devolução (caso de uso O). O `Aluguer` já guarda a data prevista e a data efetiva de devolução, por isso sabe se foi dentro do prazo. Nessa altura, o service da devolução poderá chamar o Pontoeiro, dentro do mesmo caso de uso.
 - **O que se envia.** O motivo e a referência externa de cada movimento são texto sem significado para o Pontoeiro. A referência externa pode ser o id do aluguer, para se saber de onde veio cada atribuição.
 - **O escalão.** Os detalhes de um sócio (caso de uso K) poderão mostrar o escalão, pedido ao Pontoeiro pelo email do sócio. A LusoTeca não o guarda.
+
+## 10. Regras das reservas e alugueres
+
+- **Só sócios reservam.** Uma reserva pertence a um sócio, por isso um funcionário que tente reservar é recusado com `409`.
+- **Que exemplar fica retido.** O enunciado só diz que se retém um exemplar disponível do título nesse clube. Fica retido o de id mais baixo, para o resultado ser sempre o mesmo e os testes serem previsíveis.
+- **Várias reservas do mesmo título.** Um sócio pode reservar o mesmo título mais do que uma vez, desde que haja exemplares disponíveis. O enunciado não o proíbe, e as reservas não contam para o limite de alugueres.
+- **Quem cancela.** Só o sócio que fez a reserva a pode cancelar, e só enquanto está ativa. Nos outros casos o pedido é recusado com `409`.
+- **Dois pedidos ao mesmo tempo.** Se dois sócios reservarem ao mesmo tempo e houver mais do que um exemplar disponível, os dois podem tentar reter o mesmo, e o segundo é recusado mesmo havendo outro livre. Preferimos recusar, e o sócio tenta de novo, a correr o risco de dar o mesmo exemplar a duas reservas (decisão 7).
