@@ -44,3 +44,12 @@ O `Exemplar` tem um campo `@Version`. Quando dois sócios tentam reservar ou lev
 ## 8. Relações como associações
 
 As relações são associações entre entidades (`@ManyToOne`), e não campos com o id da outra tabela. A única relação nos dois sentidos é a do clube com os seus exemplares (`@OneToMany(mappedBy)`), porque os detalhes de um clube mostram os exemplares que lhe pertencem. As outras só precisam de ser navegadas num sentido.
+
+## 9. Integração com o Pontoeiro
+
+A integração não é implementada nesta fase, mas o desenho já a prevê. A LusoTeca nunca calcula pontos: só avisa o Pontoeiro do que aconteceu, e é o Pontoeiro que gere os pontos e os escalões.
+
+- **Quem é o membro.** No Pontoeiro um membro é identificado pelo email. O `Utilizador` da LusoTeca já tem email, por isso é esse o elo entre os dois sistemas, sem ser preciso guardar mais nada.
+- **Quando se avisa.** O momento é a devolução (caso de uso O). O `Aluguer` já guarda a data prevista e a data efetiva de devolução, por isso sabe se foi dentro do prazo. Nessa altura, o service da devolução poderá chamar o Pontoeiro, dentro do mesmo caso de uso.
+- **O que se envia.** O motivo e a referência externa de cada movimento são texto sem significado para o Pontoeiro. A referência externa pode ser o id do aluguer, para se saber de onde veio cada atribuição.
+- **O escalão.** Os detalhes de um sócio (caso de uso K) poderão mostrar o escalão, pedido ao Pontoeiro pelo email do sócio. A LusoTeca não o guarda.
