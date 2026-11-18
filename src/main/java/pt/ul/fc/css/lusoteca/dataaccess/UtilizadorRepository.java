@@ -5,4 +5,7 @@ import org.springframework.stereotype.Repository;
 import pt.ul.fc.css.lusoteca.business.entity.Utilizador;
 
 @Repository
-public interface UtilizadorRepository extends JpaRepository<Utilizador, Long> {}
+public interface UtilizadorRepository extends JpaRepository<Utilizador, Long> {
+
+  boolean existsByEmail(String email);
+}
