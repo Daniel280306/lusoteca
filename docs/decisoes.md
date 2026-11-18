@@ -1,0 +1,46 @@
+# Decisões de desenho
+
+## 1. Títulos e exemplares são entidades diferentes
+
+O que se aluga não é um título, é um exemplar: uma cópia física desse título, num clube. Por isso o `Titulo` tem os dados da obra (nome, editora, ano) e o `Exemplar` tem o código de barras, o clube onde está e o estado.
+
+A reserva é feita sobre um título num clube, mas fica logo com um exemplar retido. Quando o sócio levanta, o aluguer é desse exemplar. É assim que uma reserva sobre um título se converte no aluguer de um exemplar concreto.
+
+## 2. Herança com uma tabela por hierarquia (`SINGLE_TABLE`)
+
+Há duas hierarquias: os títulos (jogo de tabuleiro, filme, livro) e os utilizadores (sócio, funcionário). Nas duas usamos `SINGLE_TABLE`: todos os títulos ficam na tabela `titulo` e todos os utilizadores na tabela `utilizador`, com uma coluna que diz o tipo de cada linha.
+
+- **Porquê:** listar o catálogo, com ou sem filtro por tipo, é uma consulta a uma só tabela, sem joins. As subclasses têm poucos atributos próprios, por isso a tabela não fica com muitas colunas.
+- **O custo:** as colunas que só existem numa subclasse (por exemplo, o ISBN do livro, a subscrição do sócio ou o clube do funcionário) ficam vazias nas outras linhas, por isso não podem ser `NOT NULL` na base de dados. Essas garantias ficam nas entidades.
+
+Pensámos em `JOINED` (uma tabela por classe, ligadas pelo id), que permitiria essas restrições, mas cada consulta ao catálogo passaria a precisar de joins com as três tabelas das subclasses.
+
+## 3. Subscrições numa tabela
+
+O enunciado pede que se possam acrescentar tipos de subscrição, ou alterar os seus valores, sem mudar a lógica de negócio. Por isso a `Subscricao` é uma entidade com o nome, o máximo de alugueres em simultâneo e o prazo de devolução, e cada sócio aponta para a sua.
+
+Acrescentar um tipo novo é inserir uma linha, e mudar os valores é mudar dados, sem tocar no código. É a mesma ideia dos escalões na fase 1. O prazo de 14 dias "por defeito" é o da subscrição BASE.
+
+Pensámos num `enum` com os valores lá dentro, mas aí um tipo novo obrigava a mudar o código.
+
+## 4. Estado do exemplar
+
+Os estados de um exemplar são os do enunciado (`DISPONIVEL`, `RESERVADO`, `ALUGADO`, `EM_RESTAURO`, `PERDIDO`) e ficam num `enum` guardado como texto. Ao contrário das subscrições, não se pede para acrescentar estados, e as regras dependem de cada um.
+
+As mudanças de estado são feitas por métodos do próprio `Exemplar`, que recusam as que não são permitidas (por exemplo, levantar um exemplar `EM_RESTAURO`). Assim a regra está num só sítio, e não repetida em cada caso de uso.
+
+## 5. A reserva guarda o sócio e o exemplar retido
+
+Uma reserva só é aceite se houver um exemplar disponível desse título nesse clube, por isso tem sempre um exemplar retido. Esse exemplar já sabe o seu título e o seu clube, por isso a reserva não os guarda outra vez. Se os guardasse, a mesma informação ficaria em dois sítios e podia deixar de bater certo.
+
+## 6. Estado da reserva
+
+A reserva tem um estado: `ATIVA` enquanto o exemplar está retido, `CANCELADA` se o sócio desistir e `CONCLUIDA` quando o sócio levanta o exemplar. Cancelar não apaga a reserva, para não se perder o histórico.
+
+## 7. Concorrência com bloqueio otimista
+
+O `Exemplar` tem um campo `@Version`. Quando dois sócios tentam reservar ou levantar o mesmo exemplar ao mesmo tempo, os dois leem a mesma versão, mas só o primeiro consegue gravar. O segundo falha porque a versão já mudou, e a operação é rejeitada com `409`. Assim o mesmo exemplar nunca fica com duas reservas ou dois alugueres ativos.
+
+## 8. Relações como associações
+
+As relações são associações entre entidades (`@ManyToOne`), e não campos com o id da outra tabela. A única relação nos dois sentidos é a do clube com os seus exemplares (`@OneToMany(mappedBy)`), porque os detalhes de um clube mostram os exemplares que lhe pertencem. As outras só precisam de ser navegadas num sentido.
