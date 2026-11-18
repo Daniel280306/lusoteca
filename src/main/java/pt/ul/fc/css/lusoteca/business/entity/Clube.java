@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Um clube da rede LusoTeca, com a sua morada, coordenadas geográficas e horário. */
 @Entity
@@ -22,6 +25,10 @@ public class Clube {
   private double longitude;
 
   private String horario;
+
+  /** Os exemplares que pertencem a este clube (o dono da relação é o {@code Exemplar}). */
+  @OneToMany(mappedBy = "clube")
+  private List<Exemplar> exemplares = new ArrayList<>();
 
   /** O JPA precisa de um construtor sem argumentos. */
   protected Clube() {}
@@ -56,5 +63,9 @@ public class Clube {
 
   public String getHorario() {
     return horario;
+  }
+
+  public List<Exemplar> getExemplares() {
+    return exemplares;
   }
 }

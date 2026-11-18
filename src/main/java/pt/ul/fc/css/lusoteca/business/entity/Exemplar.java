@@ -1,0 +1,73 @@
+package pt.ul.fc.css.lusoteca.business.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Version;
+
+/**
+ * Uma cópia física de um título, num clube, identificada pelo código de barras. É o exemplar que se
+ * reserva, aluga e restaura. As mudanças de estado são métodos desta classe (decisão 4), e o
+ * {@code @Version} impede que duas operações concorrentes alterem o mesmo exemplar (decisão 7).
+ */
+@Entity
+public class Exemplar {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Version private Long version;
+
+  @Column(unique = true)
+  private String codigoBarras;
+
+  @Enumerated(EnumType.STRING)
+  private EstadoExemplar estado;
+
+  @ManyToOne(optional = false)
+  private Titulo titulo;
+
+  @ManyToOne(optional = false)
+  private Clube clube;
+
+  /** O JPA precisa de um construtor sem argumentos. */
+  protected Exemplar() {}
+
+  /** Um exemplar novo começa disponível no clube a que pertence. */
+  public Exemplar(String codigoBarras, Titulo titulo, Clube clube) {
+    this.codigoBarras = codigoBarras;
+    this.titulo = titulo;
+    this.clube = clube;
+    this.estado = EstadoExemplar.DISPONIVEL;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getCodigoBarras() {
+    return codigoBarras;
+  }
+
+  public EstadoExemplar getEstado() {
+    return estado;
+  }
+
+  public Titulo getTitulo() {
+    return titulo;
+  }
+
+  public Clube getClube() {
+    return clube;
+  }
+
+  public boolean isDisponivel() {
+    return estado == EstadoExemplar.DISPONIVEL;
+  }
+}
