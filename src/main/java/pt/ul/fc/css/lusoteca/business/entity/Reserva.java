@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import pt.ul.fc.css.lusoteca.business.exception.BusinessRuleException;
 
 /**
  * Uma reserva de um título num clube, feita por um sócio. Guarda o exemplar que ficou retido, que
@@ -56,5 +57,17 @@ public class Reserva {
 
   public boolean isAtiva() {
     return estado == EstadoReserva.ATIVA;
+  }
+
+  /**
+   * Cancela a reserva e liberta o exemplar retido. Só uma reserva ativa pode ser cancelada, e a
+   * reserva não é apagada (decisão 6).
+   */
+  public void cancelar() {
+    if (!isAtiva()) {
+      throw new BusinessRuleException("A reserva " + id + " não está ativa (está " + estado + ")");
+    }
+    estado = EstadoReserva.CANCELADA;
+    exemplar.libertarReserva();
   }
 }

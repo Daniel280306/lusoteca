@@ -80,4 +80,13 @@ public class Exemplar {
     }
     estado = EstadoExemplar.RESERVADO;
   }
+
+  /** Liberta o exemplar retido por uma reserva cancelada, que volta a ficar disponível. */
+  public void libertarReserva() {
+    if (estado != EstadoExemplar.RESERVADO) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está reservado (está " + estado + ")");
+    }
+    estado = EstadoExemplar.DISPONIVEL;
+  }
 }

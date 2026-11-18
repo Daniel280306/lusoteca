@@ -3,6 +3,7 @@ package pt.ul.fc.css.lusoteca.presentation;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,5 +29,11 @@ public class ReservaController {
   public ResponseEntity<ReservaResponseDto> reservar(@Valid @RequestBody ReservaRequestDto pedido) {
     ReservaResponseDto reserva = service.reservar(autenticacao.utilizadorId(), pedido);
     return ResponseEntity.created(URI.create("/api/reservas/" + reserva.id())).body(reserva);
+  }
+
+  /** Caso de uso M: cancelar uma reserva. A reserva não é apagada, passa a cancelada. */
+  @PostMapping("/{id}/cancelamento")
+  public ReservaResponseDto cancelar(@PathVariable Long id) {
+    return service.cancelar(autenticacao.utilizadorId(), id);
   }
 }
