@@ -111,6 +111,15 @@ public class Exemplar {
     estado = EstadoExemplar.ALUGADO;
   }
 
+  /** Recebe o exemplar devolvido, que volta a ficar disponível no clube. */
+  public void devolver() {
+    if (estado != EstadoExemplar.ALUGADO) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está alugado (está " + estado + ")");
+    }
+    estado = EstadoExemplar.DISPONIVEL;
+  }
+
   /** Envia o exemplar para restauro. Só um exemplar disponível pode entrar em restauro. */
   public void entrarEmRestauro() {
     if (!isDisponivel()) {

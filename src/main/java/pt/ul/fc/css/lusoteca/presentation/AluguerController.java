@@ -3,6 +3,7 @@ package pt.ul.fc.css.lusoteca.presentation;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,5 +29,11 @@ public class AluguerController {
   public ResponseEntity<AluguerResponseDto> levantar(@Valid @RequestBody AluguerRequestDto pedido) {
     AluguerResponseDto aluguer = service.levantar(autenticacao.utilizadorId(), pedido);
     return ResponseEntity.created(URI.create("/api/alugueres/" + aluguer.id())).body(aluguer);
+  }
+
+  /** Caso de uso O: devolver um exemplar alugado. */
+  @PostMapping("/{id}/devolucao")
+  public AluguerResponseDto devolver(@PathVariable Long id) {
+    return service.devolver(autenticacao.utilizadorId(), id);
   }
 }

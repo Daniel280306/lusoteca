@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDate;
+import pt.ul.fc.css.lusoteca.business.exception.BusinessRuleException;
 
 /**
  * O aluguer de um exemplar por um sócio: começa quando o sócio levanta o exemplar e termina quando
@@ -77,5 +78,25 @@ public class Aluguer {
   /** Um aluguer está ativo enquanto o exemplar não for devolvido. */
   public boolean isAtivo() {
     return dataDevolucao == null;
+  }
+
+  /**
+   * Termina o aluguer: regista a data efetiva de devolução e o exemplar volta a ficar disponível.
+   * Só um aluguer ativo pode ser devolvido.
+   */
+  public void devolver(LocalDate data) {
+    if (!isAtivo()) {
+      throw new BusinessRuleException("O aluguer " + id + " já foi devolvido");
+    }
+    dataDevolucao = data;
+    exemplar.devolver();
+  }
+
+  /**
+   * Uma devolução está fora do prazo se for feita depois da data prevista. No próprio dia previsto
+   * ainda está dentro do prazo. Enquanto o aluguer está ativo não está fora do prazo.
+   */
+  public boolean isForaDoPrazo() {
+    return dataDevolucao != null && dataDevolucao.isAfter(dataPrevistaDevolucao);
   }
 }
