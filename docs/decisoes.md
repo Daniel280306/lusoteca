@@ -64,3 +64,5 @@ A integração não é implementada nesta fase, mas o desenho já a prevê. A Lu
 - **Levantar um exemplar reservado.** Um exemplar reservado só se levanta pela reserva, e só pelo sócio que a fez. Pelo código de barras só se levantam exemplares disponíveis, mesmo que quem pede seja o dono da reserva.
 - **Data do levantamento.** A data de levantamento é sempre o dia em que o pedido é feito; o cliente não a escolhe. A data prevista de devolução é essa data mais o prazo da subscrição do sócio. Para testar devoluções fora do prazo, os testes criam alugueres com datas passadas diretamente na base de dados.
 - **Limite de alugueres.** Contam os alugueres ainda não devolvidos; as reservas não contam. O limite é verificado antes de tudo, por isso um sócio no limite é recusado mesmo que traga uma reserva.
+- **Quem devolve.** Só o sócio que fez o aluguer o pode devolver, e só enquanto está ativo. A data de devolução é o dia em que o pedido é feito.
+- **Dentro ou fora do prazo.** Uma devolução está fora do prazo se for feita depois da data prevista; no próprio dia previsto ainda está dentro. Não se guarda: é calculado a partir das duas datas que o aluguer já tem.
