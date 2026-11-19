@@ -2,10 +2,13 @@ package pt.ul.fc.css.lusoteca.presentation;
 
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import pt.ul.fc.css.lusoteca.business.dto.FilmeRequestDto;
 import pt.ul.fc.css.lusoteca.business.dto.JogoTabuleiroRequestDto;
@@ -42,6 +45,18 @@ public class TituloController {
   public ResponseEntity<TituloResponseDto> adicionarLivro(
       @Valid @RequestBody LivroRequestDto pedido) {
     return criado(service.adicionarLivro(pedido));
+  }
+
+  /**
+   * Caso de uso F: listar os títulos do catálogo, com filtros opcionais por clube, por tipo (JOGO,
+   * FILME ou LIVRO) e por disponibilidade.
+   */
+  @GetMapping
+  public List<TituloResponseDto> listar(
+      @RequestParam(required = false) Long clube,
+      @RequestParam(required = false) String tipo,
+      @RequestParam(defaultValue = "false") boolean disponivel) {
+    return service.listar(clube, tipo, disponivel);
   }
 
   private ResponseEntity<TituloResponseDto> criado(TituloResponseDto titulo) {

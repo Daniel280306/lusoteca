@@ -1,5 +1,6 @@
 package pt.ul.fc.css.lusoteca.dataaccess;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -16,4 +17,13 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
       Titulo titulo, Clube clube, EstadoExemplar estado);
 
   boolean existsByCodigoBarras(String codigoBarras);
+
+  /** Os exemplares deste clube, em qualquer estado (caso de uso F). */
+  List<Exemplar> findByClube(Clube clube);
+
+  /** Os exemplares deste clube neste estado (caso de uso F). */
+  List<Exemplar> findByClubeAndEstado(Clube clube, EstadoExemplar estado);
+
+  /** Os exemplares neste estado, em qualquer clube (caso de uso F). */
+  List<Exemplar> findByEstado(EstadoExemplar estado);
 }
