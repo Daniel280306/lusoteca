@@ -41,6 +41,15 @@ public class Aluguer {
     this.dataPrevistaDevolucao = dataPrevistaDevolucao;
   }
 
+  /**
+   * Começa o aluguer de um exemplar levantado nesta data. A data prevista de devolução é calculada
+   * pelo prazo da subscrição do sócio (decisão 3).
+   */
+  public static Aluguer levantar(Socio socio, Exemplar exemplar, LocalDate dataLevantamento) {
+    LocalDate prevista = dataLevantamento.plusDays(socio.getSubscricao().getPrazoDias());
+    return new Aluguer(socio, exemplar, dataLevantamento, prevista);
+  }
+
   public Long getId() {
     return id;
   }

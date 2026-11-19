@@ -18,6 +18,8 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
 
   boolean existsByCodigoBarras(String codigoBarras);
 
+  Optional<Exemplar> findByCodigoBarras(String codigoBarras);
+
   /** Os exemplares deste clube, em qualquer estado (caso de uso F). */
   List<Exemplar> findByClube(Clube clube);
 

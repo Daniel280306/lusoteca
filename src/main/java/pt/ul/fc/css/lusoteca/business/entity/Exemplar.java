@@ -89,4 +89,25 @@ public class Exemplar {
     }
     estado = EstadoExemplar.DISPONIVEL;
   }
+
+  /**
+   * Levanta o exemplar sem reserva: só um exemplar disponível pode ser alugado. Um exemplar em
+   * restauro, alugado, reservado ou perdido é recusado.
+   */
+  public void alugar() {
+    if (!isDisponivel()) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está disponível (está " + estado + ")");
+    }
+    estado = EstadoExemplar.ALUGADO;
+  }
+
+  /** Levanta o exemplar retido por uma reserva, que passa de reservado a alugado. */
+  public void alugarReservado() {
+    if (estado != EstadoExemplar.RESERVADO) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está reservado (está " + estado + ")");
+    }
+    estado = EstadoExemplar.ALUGADO;
+  }
 }

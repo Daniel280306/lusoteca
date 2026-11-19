@@ -70,4 +70,16 @@ public class Reserva {
     estado = EstadoReserva.CANCELADA;
     exemplar.libertarReserva();
   }
+
+  /**
+   * Conclui a reserva quando o sócio levanta o exemplar retido, que passa a alugado. Só uma reserva
+   * ativa pode ser concluída.
+   */
+  public void concluir() {
+    if (!isAtiva()) {
+      throw new BusinessRuleException("A reserva " + id + " não está ativa (está " + estado + ")");
+    }
+    estado = EstadoReserva.CONCLUIDA;
+    exemplar.alugarReservado();
+  }
 }
