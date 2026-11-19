@@ -110,4 +110,13 @@ public class Exemplar {
     }
     estado = EstadoExemplar.ALUGADO;
   }
+
+  /** Envia o exemplar para restauro. Só um exemplar disponível pode entrar em restauro. */
+  public void entrarEmRestauro() {
+    if (!isDisponivel()) {
+      throw new BusinessRuleException(
+          "O exemplar " + codigoBarras + " não está disponível (está " + estado + ")");
+    }
+    estado = EstadoExemplar.EM_RESTAURO;
+  }
 }
