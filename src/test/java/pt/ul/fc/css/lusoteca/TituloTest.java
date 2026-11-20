@@ -1,5 +1,7 @@
 package pt.ul.fc.css.lusoteca;
 
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +22,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import pt.ul.fc.css.lusoteca.business.entity.Clube;
 import pt.ul.fc.css.lusoteca.business.entity.EstadoExemplar;
 import pt.ul.fc.css.lusoteca.business.entity.Exemplar;
+import pt.ul.fc.css.lusoteca.business.entity.Filme;
+import pt.ul.fc.css.lusoteca.business.entity.JogoTabuleiro;
 import pt.ul.fc.css.lusoteca.business.entity.Livro;
 import pt.ul.fc.css.lusoteca.business.entity.Titulo;
 import pt.ul.fc.css.lusoteca.dataaccess.ClubeRepository;
@@ -112,6 +116,61 @@ class TituloTest {
         .andExpect(jsonPath("$[*].id", not(hasItem(id(titulo)))));
     listar("?clube=" + semExemplares.getId())
         .andExpect(jsonPath("$[*].id", not(hasItem(id(titulo)))));
+  }
+
+  @Test
+  void t6_listagemPorClubeFiltradaPorTipoDevolveSoEsseTipo() throws Exception {
+    Clube clube = novoClube();
+    Titulo jogo = tituloRepository.save(new JogoTabuleiro("Monopoly", "Hasbro", 1935, 2, 8, 120));
+    Titulo filme = tituloRepository.save(new Filme("Matrix", "Warner", 1999, 136, 16));
+    Titulo livro = novoTitulo();
+    for (Titulo titulo : new Titulo[] {jogo, filme, livro}) {
+      exemplarRepository.save(new Exemplar(unico(), titulo, clube));
+    }
+    String doClube = "?clube=" + clube.getId() + "&tipo=";
+
+    listar(doClube + "JOGO")
+        .andExpect(jsonPath("$[*].tipo", everyItem(equalTo("JOGO"))))
+        .andExpect(jsonPath("$[*].id", hasItem(id(jogo))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(filme)))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(livro)))));
+    listar(doClube + "FILME")
+        .andExpect(jsonPath("$[*].tipo", everyItem(equalTo("FILME"))))
+        .andExpect(jsonPath("$[*].id", hasItem(id(filme))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(jogo)))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(livro)))));
+    listar(doClube + "LIVRO")
+        .andExpect(jsonPath("$[*].tipo", everyItem(equalTo("LIVRO"))))
+        .andExpect(jsonPath("$[*].id", hasItem(id(livro))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(jogo)))))
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(filme)))));
+  }
+
+  @Test
+  void t7_listagemPorDisponibilidadeExcluiTitulosSemExemplaresDisponiveis() throws Exception {
+    Clube clube = novoClube();
+    Titulo indisponivel = novoTitulo();
+    Titulo disponivel = novoTitulo();
+    // um exemplar em cada estado que não é DISPONIVEL, pelos métodos do Exemplar
+    Exemplar reservado = new Exemplar(unico(), indisponivel, clube);
+    reservado.reservar();
+    Exemplar alugado = new Exemplar(unico(), indisponivel, clube);
+    alugado.alugar();
+    Exemplar emRestauro = new Exemplar(unico(), indisponivel, clube);
+    emRestauro.entrarEmRestauro();
+    Exemplar perdido = new Exemplar(unico(), indisponivel, clube);
+    perdido.alterarEstado(EstadoExemplar.PERDIDO);
+    for (Exemplar exemplar : new Exemplar[] {reservado, alugado, emRestauro, perdido}) {
+      exemplarRepository.save(exemplar);
+    }
+    exemplarRepository.save(new Exemplar(unico(), disponivel, clube));
+
+    // o título tem exemplares no clube...
+    listar("?clube=" + clube.getId()).andExpect(jsonPath("$[*].id", hasItem(id(indisponivel))));
+    // ...mas, como nenhum está DISPONIVEL, não aparece filtrado por disponibilidade
+    listar("?clube=" + clube.getId() + "&disponivel=true")
+        .andExpect(jsonPath("$[*].id", not(hasItem(id(indisponivel)))))
+        .andExpect(jsonPath("$[*].id", hasItem(id(disponivel))));
   }
 
   private ResultActions listar(String filtros) throws Exception {
