@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import pt.ul.fc.css.lusoteca.business.dto.AluguerResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.RegistarFuncionarioRequestDto;
 import pt.ul.fc.css.lusoteca.business.dto.RegistarSocioRequestDto;
 import pt.ul.fc.css.lusoteca.business.dto.UtilizadorResponseDto;
@@ -47,5 +48,11 @@ public class UtilizadorController {
   @GetMapping("/{id}")
   public UtilizadorResponseDto obter(@PathVariable Long id) {
     return service.obter(id);
+  }
+
+  /** Histórico de um sócio: os alugueres que fez, incluindo os já devolvidos. */
+  @GetMapping("/{id}/alugueres")
+  public List<AluguerResponseDto> historico(@PathVariable Long id) {
+    return service.historico(id);
   }
 }
