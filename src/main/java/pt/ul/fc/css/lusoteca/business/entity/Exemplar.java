@@ -128,4 +128,25 @@ public class Exemplar {
     }
     estado = EstadoExemplar.EM_RESTAURO;
   }
+
+  /**
+   * Caso de uso G: um funcionário muda o estado do exemplar à mão. Só se permite sair do restauro
+   * ou dar como encontrado (para {@code DISPONIVEL}) e dar como perdido um exemplar disponível. Os
+   * estados {@code RESERVADO}, {@code ALUGADO} e {@code EM_RESTAURO} só se atingem pelos seus casos
+   * de uso (reservar, levantar e registar restauro).
+   */
+  public void alterarEstado(EstadoExemplar novo) {
+    boolean permitida =
+        switch (novo) {
+          case DISPONIVEL ->
+              estado == EstadoExemplar.EM_RESTAURO || estado == EstadoExemplar.PERDIDO;
+          case PERDIDO -> estado == EstadoExemplar.DISPONIVEL;
+          case RESERVADO, ALUGADO, EM_RESTAURO -> false;
+        };
+    if (!permitida) {
+      throw new BusinessRuleException(
+          "Não se pode passar o exemplar " + codigoBarras + " de " + estado + " para " + novo);
+    }
+    estado = novo;
+  }
 }

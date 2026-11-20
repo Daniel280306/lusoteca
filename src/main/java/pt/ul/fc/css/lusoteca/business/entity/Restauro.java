@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import pt.ul.fc.css.lusoteca.business.exception.BusinessRuleException;
 
 /**
  * Uma operação de restauro sobre um exemplar, registada por um funcionário. A data de fim fica
@@ -76,5 +77,17 @@ public class Restauro {
 
   public BigDecimal getCusto() {
     return custo;
+  }
+
+  public boolean isTerminado() {
+    return dataFim != null;
+  }
+
+  /** Termina o restauro na data indicada, quando o exemplar sai do restauro. */
+  public void terminar(LocalDate data) {
+    if (isTerminado()) {
+      throw new BusinessRuleException("O restauro " + id + " já terminou em " + dataFim);
+    }
+    dataFim = data;
   }
 }
