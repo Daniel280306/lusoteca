@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import pt.ul.fc.css.lusoteca.business.entity.Aluguer;
 import pt.ul.fc.css.lusoteca.business.entity.Clube;
+import pt.ul.fc.css.lusoteca.business.entity.EstadoExemplar;
 import pt.ul.fc.css.lusoteca.business.entity.Exemplar;
 import pt.ul.fc.css.lusoteca.business.entity.Livro;
 import pt.ul.fc.css.lusoteca.business.entity.Socio;
@@ -99,6 +100,55 @@ class AluguerTest {
         hoje, aluguerRepository.findById(atrasado.getId()).orElseThrow().getDataDevolucao());
   }
 
+  @Test
+  void t17_socioNaoExcedeOLimiteDaSubscricaoEAsReservasNaoContam() throws Exception {
+    Socio socio = novoSocio("BASE", 2, 14);
+
+    // uma reserva ativa não ocupa vaga
+    Exemplar reservado = novoExemplar();
+    mvc.perform(
+            post("/api/reservas")
+                .header("X-User", socio.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"tituloId\": "
+                        + reservado.getTitulo().getId()
+                        + ", \"clubeId\": "
+                        + reservado.getClube().getId()
+                        + "}"))
+        .andExpect(status().isCreated());
+
+    levantar(socio, novoExemplar()).andExpect(status().isCreated());
+    levantar(socio, novoExemplar()).andExpect(status().isCreated());
+
+    // o 3.º aluguer em simultâneo passa o limite da BASE (2)
+    Exemplar terceiro = novoExemplar();
+    levantar(socio, terceiro).andExpect(status().isConflict());
+
+    assertEquals(EstadoExemplar.DISPONIVEL, estadoDe(terceiro));
+    assertEquals(2, aluguerRepository.countBySocioAndDataDevolucaoIsNull(socio));
+  }
+
+  @Test
+  void t18_devolverLibertaAVagaEOSocioPodeVoltarALevantar() throws Exception {
+    Socio socio = novoSocio("BASE", 2, 14);
+    String primeiro =
+        levantar(socio, novoExemplar())
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    levantar(socio, novoExemplar()).andExpect(status().isCreated());
+    Exemplar outro = novoExemplar();
+    levantar(socio, outro).andExpect(status().isConflict());
+
+    devolver(socio, JsonPath.read(primeiro, "$.id")).andExpect(status().isOk());
+
+    // com uma vaga livre, o mesmo pedido que foi recusado passa a ser aceite
+    levantar(socio, outro).andExpect(status().isCreated());
+    assertEquals(EstadoExemplar.ALUGADO, estadoDe(outro));
+  }
+
   private ResultActions levantar(Socio socio, Exemplar exemplar) throws Exception {
     return mvc.perform(
         post("/api/alugueres")
@@ -110,6 +160,10 @@ class AluguerTest {
   private ResultActions devolver(Socio socio, Number aluguerId) throws Exception {
     return mvc.perform(
         post("/api/alugueres/" + aluguerId + "/devolucao").header("X-User", socio.getId()));
+  }
+
+  private EstadoExemplar estadoDe(Exemplar exemplar) {
+    return exemplarRepository.findById(exemplar.getId()).orElseThrow().getEstado();
   }
 
   private Exemplar novoExemplar() {
