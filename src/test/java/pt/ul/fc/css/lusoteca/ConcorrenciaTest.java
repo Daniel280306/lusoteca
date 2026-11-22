@@ -2,6 +2,7 @@ package pt.ul.fc.css.lusoteca;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -37,7 +39,8 @@ import pt.ul.fc.css.lusoteca.dataaccess.UtilizadorRepository;
 /**
  * Testes de concorrência (decisão 7). Dois sócios fazem o pedido ao mesmo tempo, em duas threads
  * que arrancam juntas. Seja qual for a ordem em que os pedidos chegam, um é aceite e o outro é
- * recusado com 409, quer por já não haver exemplar disponível, quer pelo bloqueio otimista.
+ * recusado com 409, quer por já não haver exemplar disponível, quer pelo bloqueio otimista. O mesmo
+ * vale para o limite de alugueres de um sócio, o email e o código de barras.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -94,26 +97,88 @@ class ConcorrenciaTest {
     assertEquals(1, alugueresAtivos);
   }
 
+  // nos três testes seguintes repete-se, porque uma só corrida pode não coincidir no tempo
+
+  @RepeatedTest(10)
+  void t17_doisLevantamentosEmSimultaneoDoMesmoSocioNaoExcedemOLimite() throws Exception {
+    Socio socio = novoSocio(); // BASE: máximo de 2
+    Exemplar jaLevantado = novoExemplar();
+    mvc.perform(levantar(socio, jaLevantado)).andExpect(status().isCreated());
+
+    List<Integer> estados =
+        emSimultaneo(List.of(levantar(socio, novoExemplar()), levantar(socio, novoExemplar())));
+
+    assertEquals(List.of(201, 409), estados);
+    assertEquals(2, aluguerRepository.countBySocioAndDataDevolucaoIsNull(socio));
+  }
+
+  @RepeatedTest(10)
+  void t21_doisRegistosEmSimultaneoComOMesmoEmailSoUmConsegue() throws Exception {
+    Long subscricao = subscricaoRepository.save(new Subscricao("BASE", 2, 14)).getId();
+    String email = unico() + "@exemplo.pt";
+    String corpo =
+        "{\"nome\": \"Sócio\", \"email\": \"" + email + "\", \"subscricaoId\": " + subscricao + "}";
+
+    List<Integer> estados =
+        emSimultaneo(
+            List.of(
+                post("/api/utilizadores/socios").content(corpo),
+                post("/api/utilizadores/socios").content(corpo)));
+
+    assertEquals(List.of(201, 409), estados);
+    long comEsteEmail =
+        utilizadorRepository.findAll().stream().filter(u -> email.equals(u.getEmail())).count();
+    assertEquals(1, comEsteEmail);
+  }
+
+  @RepeatedTest(10)
+  void t21_doisExemplaresEmSimultaneoComOMesmoCodigoDeBarrasNuncaDao500() throws Exception {
+    Exemplar existente = novoExemplar();
+    String caminho = "/api/clubes/" + existente.getClube().getId() + "/exemplares";
+    String corpo =
+        "{\"tituloId\": "
+            + existente.getTitulo().getId()
+            + ", \"codigoBarras\": \""
+            + unico()
+            + "\"}";
+
+    List<Integer> estados =
+        emSimultaneo(List.of(post(caminho).content(corpo), post(caminho).content(corpo)));
+
+    assertEquals(List.of(201, 409), estados);
+  }
+
+  private MockHttpServletRequestBuilder levantar(Socio socio, Exemplar exemplar) {
+    return post("/api/alugueres")
+        .header("X-User", socio.getId())
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"codigoBarras\": \"" + exemplar.getCodigoBarras() + "\"}");
+  }
+
   /** Pedido de um sócio, a construir para cada um dos dois sócios. */
   private interface Pedido {
     MockHttpServletRequestBuilder para(Socio socio);
   }
 
-  /**
-   * Dois sócios diferentes fazem o pedido ao mesmo tempo. Devolve os dois códigos HTTP por ordem
-   * crescente, porque não se sabe qual dos dois chega primeiro.
-   */
+  /** Dois sócios diferentes fazem o mesmo pedido ao mesmo tempo. */
   private List<Integer> emSimultaneo(Pedido pedido) throws Exception {
-    List<Socio> socios = List.of(novoSocio(), novoSocio());
+    return emSimultaneo(List.of(pedido.para(novoSocio()), pedido.para(novoSocio())));
+  }
+
+  /**
+   * Faz os pedidos ao mesmo tempo. Devolve os códigos HTTP por ordem crescente, porque não se sabe
+   * qual chega primeiro.
+   */
+  private List<Integer> emSimultaneo(List<MockHttpServletRequestBuilder> pedidos) throws Exception {
     CountDownLatch partida = new CountDownLatch(1);
-    ExecutorService threads = Executors.newFixedThreadPool(2);
+    ExecutorService threads = Executors.newFixedThreadPool(pedidos.size());
     try {
       List<Future<Integer>> respostas = new ArrayList<>();
-      for (Socio socio : socios) {
+      for (MockHttpServletRequestBuilder pedido : pedidos) {
         Callable<Integer> tarefa =
             () -> {
               partida.await();
-              return mvc.perform(pedido.para(socio).contentType(MediaType.APPLICATION_JSON))
+              return mvc.perform(pedido.contentType(MediaType.APPLICATION_JSON))
                   .andReturn()
                   .getResponse()
                   .getStatus();
