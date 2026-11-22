@@ -106,7 +106,7 @@ classDiagram
 - **Clube** - um clube da rede. Conhece os seus exemplares (para mostrar nos detalhes do clube).
 - **Titulo** - uma obra do catálogo. É abstrato: cada título é um **JogoTabuleiro**, um **Filme** ou um **Livro**, cada um com os seus atributos.
 - **Exemplar** - uma cópia física de um título, num clube, identificada pelo código de barras. Tem um estado e é o que se reserva, aluga e restaura.
-- **Utilizador** - abstrato, com nome e e-mail. Cada utilizador é um **Socio** ou um **Funcionario**.
+- **Utilizador** - abstrato, com nome e e-mail (único). Cada utilizador é um **Socio** ou um **Funcionario**.
 - **Socio** - tem uma subscrição, que define quantos alugueres pode ter em simultâneo e o prazo de devolução.
 - **Funcionario** - está afeto a um clube e regista os restauros.
 - **Subscricao** - um tipo de subscrição (BASE, PLUS...) com os seus valores.

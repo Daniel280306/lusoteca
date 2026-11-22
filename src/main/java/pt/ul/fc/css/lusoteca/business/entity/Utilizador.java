@@ -1,5 +1,6 @@
 package pt.ul.fc.css.lusoteca.business.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,6 +22,7 @@ public abstract class Utilizador {
 
   private String nome;
 
+  @Column(unique = true)
   private String email;
 
   /** O JPA precisa de um construtor sem argumentos. */
