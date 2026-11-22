@@ -39,9 +39,10 @@ public class LevantarHandler {
   }
 
   public Aluguer levantar(Long utilizadorId, Long reservaId, String codigoBarras) {
+    // com o sócio trancado, dois levantamentos seus não contam os alugueres ao mesmo tempo
     Utilizador utilizador =
         utilizadorRepository
-            .findById(utilizadorId)
+            .findWithLockById(utilizadorId)
             .orElseThrow(
                 () -> new NotFoundException("Não existe utilizador com id " + utilizadorId));
     if (!(utilizador instanceof Socio socio)) {

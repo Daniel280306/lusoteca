@@ -37,9 +37,13 @@ Uma reserva só é aceite se houver um exemplar disponível desse título nesse 
 
 A reserva tem um estado: `ATIVA` enquanto o exemplar está retido, `CANCELADA` se o sócio desistir e `CONCLUIDA` quando o sócio levanta o exemplar. Cancelar não apaga a reserva, para não se perder o histórico.
 
-## 7. Concorrência com bloqueio otimista
+## 7. Concorrência
 
 O `Exemplar` tem um campo `@Version`. Quando dois sócios tentam reservar ou levantar o mesmo exemplar ao mesmo tempo, os dois leem a mesma versão, mas só o primeiro consegue gravar. O segundo falha porque a versão já mudou, e a operação é rejeitada com `409`. Assim o mesmo exemplar nunca fica com duas reservas ou dois alugueres ativos.
+
+O `@Version` não chega para o limite de alugueres: se um sócio levantar dois exemplares diferentes ao mesmo tempo, cada pedido altera um exemplar diferente e os dois contariam os mesmos alugueres ativos. Por isso, ao levantar, o sócio é lido com bloqueio pessimista (`@Lock`): o segundo pedido espera que o primeiro acabe e só depois conta. Usamo-lo só aqui, e só atrasa levantamentos do mesmo sócio.
+
+O email e o código de barras são únicos também na base de dados, porque dois pedidos simultâneos podem passar ambos a verificação do handler. O que a base de dados recusar responde `409`.
 
 ## 8. Relações como associações
 
