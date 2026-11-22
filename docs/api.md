@@ -45,7 +45,7 @@ Nesta fase não se verifica se quem adiciona títulos ou exemplares, ou muda o e
 | `201` | Criação bem feita (com o cabeçalho `Location` do recurso criado) |
 | `400` | Pedido mal formado: faltam dados, os dados são inválidos ou falta o `X-User` |
 | `404` | O recurso não existe (clube, título, exemplar, utilizador, reserva ou aluguer), incluindo o utilizador do `X-User` |
-| `409` | O pedido viola uma regra de negócio (por exemplo, não há exemplares disponíveis ou o sócio já está no limite), ou outro pedido alterou o mesmo exemplar ao mesmo tempo |
+| `409` | O pedido viola uma regra de negócio (por exemplo, não há exemplares disponíveis ou o sócio já está no limite), outro pedido alterou o mesmo exemplar ao mesmo tempo, ou os dados violam uma restrição da base de dados |
 
 Nunca se responde `500` por uma regra de negócio violada.
 
