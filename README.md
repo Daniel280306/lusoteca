@@ -2,6 +2,12 @@
 
 Projeto de Construção de Sistemas de Software (2026/2027), fase 2. O enunciado é a base para o desenvolvimento; este repositório é só o ponto de partida.
 
+## Equipa (grupo 11)
+
+- 64150 Miguel Sousa
+- 64168 Daniel Santos
+- 64129 Rodrigo Malato
+
 ## O que é preciso
 
 - JDK 17 ou superior
@@ -46,17 +52,15 @@ src/test/           testes
 docs/               diagramas, modelo de domínio e decisões de projeto (se quiserem)
 ```
 
-As classes `Example*` são para apagar ou renomear. Os nomes das classes, dos métodos e dos endpoints são decididos por vocês.
-
 Ponham o número do cenário do enunciado no nome de cada teste (por exemplo `t13_reservarTituloSemExemplaresDisponiveisERejeitado`), para se perceber o que está coberto.
 
 ## Como o código está dividido
 
-As regras de negócio ficam nos handlers e o `CriarExemploHandler` mostra o padrão: recusa o pedido com uma `BusinessRuleException`, que o `RestExceptionHandler` traduz em 409. Uma operação recusada por violar uma regra de negócio nunca deve responder 500. Casos de uso sem regras, como listar, podem ficar só no service.
+As regras de negócio ficam nos handlers e o `ReservarHandler` é um exemplo: recusa o pedido com uma `BusinessRuleException`, que o `RestExceptionHandler` traduz em 409. Uma operação recusada por violar uma regra de negócio nunca deve responder 500. Casos de uso sem regras, como listar, podem ficar só no service.
 
 O service: abre a transação, delega no handler e converte para DTO, sem regras próprias. Como a transação começa aí, um caso de uso que escreve tem de ser um método de service e não uma sequência de chamadas feita pelo controller: `servicoA.x()` seguido de `servicoB.y()` são duas transações, e se o `y` falhar o `x` já ficou gravado. Levantar um exemplar toca na reserva, no exemplar, no aluguer e no limite do sócio, e é um método só.
 
-O controller não vê entidades. A API comunica por DTOs, e os dois sentidos são classes diferentes: o `ExampleRequestDto` entra validado e sem `id`, porque quem cria não escolhe a chave, e o `ExampleResponseDto` sai.
+O controller não vê entidades. A API comunica por DTOs, e os dois sentidos são classes diferentes: o `ReservaRequestDto` entra validado e sem `id`, porque quem cria não escolhe a chave, e o `ReservaResponseDto` sai.
 
 A autenticação é *mock* nesta fase: o cliente diz quem é num cabeçalho (`X-User`) e a aplicação acredita. Façam isso passar por um único ponto, para a troca por um sistema real não obrigar a mexer em todos os controladores.
 
@@ -74,7 +78,7 @@ O modelo de domínio é o essencial desta fase. Modelem as relações como assoc
 
 Não se esqueçam de que um título não se aluga; o que se aluga é um exemplar. Uma reserva sobre um título tem de se converter num aluguer de um exemplar concreto.
 
-Pensem cedo na concorrência, que é difícil de emendar depois. Dois sócios não podem ficar com o último exemplar disponível do mesmo título. O `ExampleEntity` tem um `@Version` (bloqueio otimista) e o `RestExceptionHandler` mostra onde apanhar o conflito; a política é escolha vossa.
+Pensem cedo na concorrência, que é difícil de emendar depois. Dois sócios não podem ficar com o último exemplar disponível do mesmo título. O `Exemplar` tem um `@Version` (bloqueio otimista) e o `RestExceptionHandler` mostra onde apanhar o conflito; a política está na decisão 7 de `docs/decisoes.md`.
 
 ## Entrega
 
