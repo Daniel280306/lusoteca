@@ -70,3 +70,8 @@ A integração não é implementada nesta fase, mas o desenho já a prevê. A Lu
 - **Limite de alugueres.** Contam os alugueres ainda não devolvidos; as reservas não contam. O limite é verificado antes de tudo, por isso um sócio no limite é recusado mesmo que traga uma reserva.
 - **Quem devolve.** Só o sócio que fez o aluguer o pode devolver, e só enquanto está ativo. A data de devolução é o dia em que o pedido é feito.
 - **Dentro ou fora do prazo.** Uma devolução está fora do prazo se for feita depois da data prevista; no próprio dia previsto ainda está dentro. Não se guarda: é calculado a partir das duas datas que o aluguer já tem.
+
+## 11. Regras dos restauros e das mudanças de estado
+
+- **Que exemplares entram em restauro.** Só um exemplar `DISPONIVEL`. Um exemplar reservado ou alugado está com um sócio, e um perdido não está no clube.
+- **Mudar o estado à mão (caso de uso G).** Um funcionário só pode dar um exemplar como saído do restauro ou encontrado (passa a `DISPONIVEL`), ou dar como perdido um exemplar disponível. `RESERVADO`, `ALUGADO` e `EM_RESTAURO` só se atingem pelos seus casos de uso.
