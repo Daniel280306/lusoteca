@@ -28,12 +28,25 @@ Todos os caminhos começam por `/api`. Os pedidos e as respostas são JSON. A do
 
 Os filtros do F são todos opcionais e podem ser combinados.
 
+### Fase 3
+
+| Para quê | Método e caminho | Corpo do pedido | Resposta |
+|---|---|---|---|
+| Login do funcionário (JavaFX, UC A) | `POST /api/sessoes/funcionarios` | email, palavra-passe | `200` com o funcionário; `404` se não há nenhum funcionário com esse email |
+| Saldo e escalão de um sócio (UC L e T) | `GET /api/utilizadores/{id}/pontos` | — | `200` com o saldo e o escalão, ou com a indicação de que o Pontoeiro está indisponível; `404` se o utilizador não existe; `409` se não é sócio |
+
+- **Login.** A autenticação é *mock*: qualquer palavra-passe é aceite, só se verifica se o email é de um funcionário (decisão 19). A resposta traz o id, que o JavaFX passa a enviar no cabeçalho `X-User`. O login dos sócios é feito na interface web, que chama o service diretamente, por isso não tem endpoint.
+- **Pontos.** A LusoTeca não guarda o saldo nem o escalão: pede-os ao Pontoeiro pelo email do sócio, com a data de hoje (decisão 18). Exige o cabeçalho `X-User`, porque o Pontoeiro regista o autor de cada consulta (o email de quem faz o pedido). Se o Pontoeiro não responder, a resposta continua a ser `200`, mas indica que o saldo está indisponível, para o ecrã não dar erro.
+
+A API do Pontoeiro está na decisão 13.
+
 ## Quem faz o pedido
 
 Não há autenticação real nesta fase. O cliente diz quem é no cabeçalho `X-User`, com o **id do utilizador**. Os casos de uso que precisam de saber quem faz o pedido exigem o cabeçalho:
 
 - **H** (registar restauro): o funcionário que regista;
-- **L**, **M**, **N** e **O**: o sócio que reserva, cancela, levanta ou devolve.
+- **L**, **M**, **N** e **O**: o sócio que reserva, cancela, levanta ou devolve;
+- **pontos de um sócio** (fase 3): quem consulta, que fica registado como autor no Pontoeiro.
 
 Nesta fase não se verifica se quem adiciona títulos ou exemplares, ou muda o estado de um exemplar, é um funcionário, porque a autenticação é *mock* e qualquer cliente pode escrever o id que quiser no cabeçalho. Quando houver autenticação real, essa verificação entra no mesmo ponto onde se lê o `X-User`.
 
