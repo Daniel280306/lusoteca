@@ -15,4 +15,7 @@ public interface UtilizadorRepository extends JpaRepository<Utilizador, Long> {
   Optional<Utilizador> findWithLockById(Long id);
 
   boolean existsByEmail(String email);
+
+  /** O utilizador com este email, para o login mock (decisão 19). */
+  Optional<Utilizador> findByEmail(String email);
 }
