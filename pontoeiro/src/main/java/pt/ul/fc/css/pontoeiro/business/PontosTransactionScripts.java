@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import pt.ul.fc.css.pontoeiro.business.exception.ApplicationException;
+import pt.ul.fc.css.pontoeiro.business.exception.MembroNaoEncontradoException;
 import pt.ul.fc.css.pontoeiro.dataaccess.ConnectionManager;
 import pt.ul.fc.css.pontoeiro.dataaccess.ConsultaRowDataGateway;
 import pt.ul.fc.css.pontoeiro.dataaccess.ConsumoRowDataGateway;
@@ -21,8 +22,12 @@ public class PontosTransactionScripts {
   /**
    * Caso de uso B: atribui pontos ao membro com este email, criando um lote novo com a data de
    * validade indicada pela aplicação cliente. A data de atribuição é o dia de hoje.
+   *
+   * <p>É idempotente pela referência externa: se o membro já tiver um lote com esta referência, não
+   * se cria outro (decisão 14 da LusoTeca). Devolve {@code true} se criou o lote e {@code false} se
+   * ele já existia.
    */
-  public void atribuirPontos(
+  public boolean atribuirPontos(
       String email, int pontos, LocalDate dataValidade, String motivo, String referenciaExterna)
       throws ApplicationException {
     if (pontos <= 0)
@@ -32,13 +37,26 @@ public class PontosTransactionScripts {
 
     try (Connection con = ConnectionManager.getConnection()) {
       MembroRowDataGateway membro = procurarMembro(con, email);
+      if (LoteRowDataGateway.existeComReferencia(con, membro.getId(), referenciaExterna))
+        return false;
       LoteRowDataGateway lote =
           new LoteRowDataGateway(
               membro.getId(), pontos, LocalDate.now(), dataValidade, motivo, referenciaExterna);
       lote.insert(con);
-    } catch (PersistenceException | SQLException e) {
+      return true;
+    } catch (PersistenceException e) {
+      // dois pedidos iguais ao mesmo tempo passam os dois a verificação acima; o segundo é
+      // travado pela restrição UNIQUE (membro_id, referencia_externa) e conta como repetido
+      if (violouRestricaoUnica(e)) return false;
+      throw new ApplicationException("Erro ao atribuir pontos ao membro " + email, e);
+    } catch (SQLException e) {
       throw new ApplicationException("Erro ao atribuir pontos ao membro " + email, e);
     }
+  }
+
+  /** O código SQL 23505 é o de uma restrição UNIQUE violada (PostgreSQL e H2). */
+  private boolean violouRestricaoUnica(PersistenceException e) {
+    return e.getCause() instanceof SQLException sql && "23505".equals(sql.getSQLState());
   }
 
   /**
@@ -122,7 +140,7 @@ public class PontosTransactionScripts {
     try {
       return MembroRowDataGateway.findWithEmail(con, email);
     } catch (RecordNotFoundException e) {
-      throw new ApplicationException("Não existe nenhum membro com o email " + email);
+      throw new MembroNaoEncontradoException(email);
     }
   }
 

@@ -14,7 +14,9 @@ CREATE TABLE lote (
     data_validade DATE NOT NULL,
     motivo VARCHAR(255) NOT NULL,
     referencia_externa VARCHAR(255) NOT NULL,
-    FOREIGN KEY (membro_id) REFERENCES membro(id)
+    FOREIGN KEY (membro_id) REFERENCES membro(id),
+    -- idempotência: a mesma referência nunca dá dois lotes ao mesmo membro
+    UNIQUE (membro_id, referencia_externa)
 );
 
 CREATE TABLE resgate (

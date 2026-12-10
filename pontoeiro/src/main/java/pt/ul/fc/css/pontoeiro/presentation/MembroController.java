@@ -2,13 +2,18 @@ package pt.ul.fc.css.pontoeiro.presentation;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import pt.ul.fc.css.pontoeiro.business.MembroTransactionScripts;
+import pt.ul.fc.css.pontoeiro.business.PontosTransactionScripts;
 import pt.ul.fc.css.pontoeiro.business.exception.ApplicationException;
+import pt.ul.fc.css.pontoeiro.presentation.dto.AtribuicaoResponse;
+import pt.ul.fc.css.pontoeiro.presentation.dto.AtribuirPontosRequest;
 import pt.ul.fc.css.pontoeiro.presentation.dto.MembroResponse;
 import pt.ul.fc.css.pontoeiro.presentation.dto.RegistarMembroRequest;
 
@@ -21,6 +26,7 @@ import pt.ul.fc.css.pontoeiro.presentation.dto.RegistarMembroRequest;
 public class MembroController {
 
   private final MembroTransactionScripts membros = new MembroTransactionScripts();
+  private final PontosTransactionScripts pontos = new PontosTransactionScripts();
 
   /** Caso de uso A da fase 1: registar um membro. */
   @PostMapping
@@ -29,5 +35,30 @@ public class MembroController {
       throws ApplicationException {
     membros.registarMembro(pedido.email(), pedido.nome());
     return new MembroResponse(pedido.email(), pedido.nome());
+  }
+
+  /**
+   * Caso de uso B da fase 1: atribuir pontos a um membro. Responde {@code 201} se criou o lote e
+   * {@code 200} se a referência externa já tinha sido usada, sem criar outro (decisão 14).
+   */
+  @PostMapping("/{email}/atribuicoes")
+  public ResponseEntity<AtribuicaoResponse> atribuir(
+      @PathVariable String email, @Valid @RequestBody AtribuirPontosRequest pedido)
+      throws ApplicationException {
+    boolean criado =
+        pontos.atribuirPontos(
+            email,
+            pedido.pontos(),
+            pedido.dataValidade(),
+            pedido.motivo(),
+            pedido.referenciaExterna());
+    AtribuicaoResponse resposta =
+        new AtribuicaoResponse(
+            email,
+            pedido.pontos(),
+            pedido.dataValidade(),
+            pedido.motivo(),
+            pedido.referenciaExterna());
+    return ResponseEntity.status(criado ? HttpStatus.CREATED : HttpStatus.OK).body(resposta);
   }
 }

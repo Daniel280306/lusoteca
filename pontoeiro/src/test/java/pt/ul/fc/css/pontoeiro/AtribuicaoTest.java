@@ -120,7 +120,12 @@ class AtribuicaoTest {
     try (Connection con = ConnectionManager.getConnection()) {
       int membroId = MembroRowDataGateway.findWithEmail(con, email).getId();
       new LoteRowDataGateway(
-              membroId, quantidade, hoje.minusDays(60), hoje.minusDays(1), "compra antiga", "ref-0")
+              membroId,
+              quantidade,
+              hoje.minusDays(60),
+              hoje.minusDays(1),
+              "compra antiga",
+              "ref-antiga-" + quantidade)
           .insert(con);
     }
   }

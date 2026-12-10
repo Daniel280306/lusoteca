@@ -30,6 +30,9 @@ public class LoteRowDataGateway {
       "SELECT id, membro_id, pontos, data_atribuicao, data_validade, motivo, referencia_externa"
           + " FROM lote WHERE membro_id = ? ORDER BY data_validade, id";
 
+  private static final String EXISTE_LOTE_COM_REFERENCIA_SQL =
+      "SELECT 1 FROM lote WHERE membro_id = ? AND referencia_externa = ?";
+
   private int id;
   private int membroId;
   private int pontos;
@@ -102,6 +105,21 @@ public class LoteRowDataGateway {
       }
     } catch (SQLException e) {
       throw new PersistenceException("Erro ao inserir o lote do membro " + membroId, e);
+    }
+  }
+
+  /** Diz se o membro já tem um lote com esta referência externa. */
+  public static boolean existeComReferencia(Connection con, int membroId, String referenciaExterna)
+      throws PersistenceException {
+    try (PreparedStatement ps = con.prepareStatement(EXISTE_LOTE_COM_REFERENCIA_SQL)) {
+      ps.setInt(1, membroId);
+      ps.setString(2, referenciaExterna);
+      try (ResultSet rs = ps.executeQuery()) {
+        return rs.next();
+      }
+    } catch (SQLException e) {
+      throw new PersistenceException(
+          "Erro ao procurar o lote " + referenciaExterna + " do membro " + membroId, e);
     }
   }
 
