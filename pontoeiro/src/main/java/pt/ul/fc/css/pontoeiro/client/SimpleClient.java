@@ -5,7 +5,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-@SpringBootApplication
+// procura componentes em todo o projeto, para encontrar também os controllers da apresentação
+@SpringBootApplication(scanBasePackages = "pt.ul.fc.css.pontoeiro")
 public class SimpleClient {
 
   public static void main(String[] args) {
