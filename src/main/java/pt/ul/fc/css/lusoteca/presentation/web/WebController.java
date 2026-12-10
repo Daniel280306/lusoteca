@@ -1,15 +1,22 @@
 package pt.ul.fc.css.lusoteca.presentation.web;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pt.ul.fc.css.lusoteca.business.dto.ClubeResponseDto;
+import pt.ul.fc.css.lusoteca.business.dto.TituloResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.UtilizadorResponseDto;
 import pt.ul.fc.css.lusoteca.business.exception.NotFoundException;
+import pt.ul.fc.css.lusoteca.business.services.ClubeService;
 import pt.ul.fc.css.lusoteca.business.services.SessaoService;
+import pt.ul.fc.css.lusoteca.business.services.TituloService;
+import pt.ul.fc.css.lusoteca.business.services.UtilizadorService;
 
 /**
  * Interface web dos sócios (Thymeleaf). Como no exemplo das aulas, chama os mesmos services que a
@@ -23,9 +30,19 @@ public class WebController {
   private static final String SOCIO_NOME = "socioNome";
 
   private final SessaoService sessaoService;
+  private final UtilizadorService utilizadorService;
+  private final TituloService tituloService;
+  private final ClubeService clubeService;
 
-  public WebController(SessaoService sessaoService) {
+  public WebController(
+      SessaoService sessaoService,
+      UtilizadorService utilizadorService,
+      TituloService tituloService,
+      ClubeService clubeService) {
     this.sessaoService = sessaoService;
+    this.utilizadorService = utilizadorService;
+    this.tituloService = tituloService;
+    this.clubeService = clubeService;
   }
 
   // ----------------- Login (M) -----------------
@@ -68,5 +85,26 @@ public class WebController {
     }
     model.addAttribute("nome", session.getAttribute(SOCIO_NOME));
     return "index";
+  }
+
+  // ----------------- Detalhes do sócio (T) -----------------
+  @GetMapping("/web/socio")
+  public String detalhesSocio(HttpSession session, Model model) {
+    Long socioId = (Long) session.getAttribute(SOCIO_ID);
+    if (socioId == null) {
+      return "redirect:/web/login";
+    }
+    model.addAttribute("socio", utilizadorService.obter(socioId));
+    model.addAttribute("alugueres", utilizadorService.historico(socioId));
+    // O histórico só traz os ids; os nomes servem para a tabela ser legível.
+    Map<Long, String> titulos =
+        tituloService.listar(null, null, false).stream()
+            .collect(Collectors.toMap(TituloResponseDto::id, TituloResponseDto::nome));
+    Map<Long, String> clubes =
+        clubeService.listar().stream()
+            .collect(Collectors.toMap(ClubeResponseDto::id, ClubeResponseDto::nome));
+    model.addAttribute("titulos", titulos);
+    model.addAttribute("clubes", clubes);
+    return "socio";
   }
 }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Os meus dados — LusoTeca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <h1>Os meus dados</h1>
+
+  <table>
+    <tr><th>Nome</th><td th:text="${socio.nome}">Nome</td></tr>
+    <tr><th>Email</th><td th:text="${socio.email}">email</td></tr>
+    <tr><th>Subscrição</th><td th:text="${socio.subscricao}">BASE</td></tr>
+  </table>
+
+  <h2>Histórico de alugueres</h2>
+  <p th:if="${#lists.isEmpty(alugueres)}">Ainda não fez nenhum aluguer.</p>
+  <table th:unless="${#lists.isEmpty(alugueres)}">
+    <thead>
+      <tr>
+        <th>Título</th>
+        <th>Clube</th>
+        <th>Código de barras</th>
+        <th>Levantamento</th>
+        <th>Devolução prevista</th>
+        <th>Devolução</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="a : ${alugueres}">
+        <td th:text="${titulos[a.tituloId]}">Título</td>
+        <td th:text="${clubes[a.clubeId]}">Clube</td>
+        <td th:text="${a.codigoBarras}">LUSO-0001</td>
+        <td th:text="${a.dataLevantamento}">2026-12-01</td>
+        <td th:text="${a.dataPrevistaDevolucao}">2026-12-15</td>
+        <td>
+          <span th:if="${a.dataDevolucao == null}">Por devolver</span>
+          <span th:unless="${a.dataDevolucao == null}"
+                th:text="${a.dataDevolucao} + (${a.foraDoPrazo} ? ' (fora do prazo)' : '')">2026-12-10</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="actions"><a class="btn" th:href="@{/web}">← Voltar ao início</a></p>
+</body>
+</html>
