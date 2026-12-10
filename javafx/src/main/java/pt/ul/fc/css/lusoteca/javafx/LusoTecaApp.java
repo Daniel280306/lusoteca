@@ -2,10 +2,10 @@ package pt.ul.fc.css.lusoteca.javafx;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import pt.ul.fc.css.lusoteca.javafx.api.ApiClient;
+import pt.ul.fc.css.lusoteca.javafx.model.DataModel;
 
 /**
  * Aplicação desktop dos funcionários da LusoTeca. Não acede à base de dados: faz tudo pela API REST
@@ -19,11 +19,13 @@ public class LusoTecaApp extends Application {
   @Override
   public void start(Stage janela) {
     ApiClient api = new ApiClient(System.getProperty("lusoteca.url", URL_POR_OMISSAO));
+    DataModel model = new DataModel(api);
+    Navegacao navegacao = new Navegacao(janela, model);
 
-    // Ecrã provisório: o login (caso de uso A) entra no item seguinte.
-    Label mensagem = new Label("LusoTeca · Funcionários\nAPI em " + api.getUrlBase());
-    janela.setScene(new Scene(new StackPane(mensagem), 900, 600));
+    // Uma só Scene; a Navegacao vai trocando a raiz conforme o ecrã.
+    janela.setScene(new Scene(new StackPane(), 900, 600));
     janela.setTitle("LusoTeca · Funcionários");
+    navegacao.mostrarLogin();
     janela.show();
   }
 

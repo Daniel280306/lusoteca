@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+
+<!-- Em cima a barra com o menu e o funcionário; no centro o ecrã escolhido no menu. -->
+<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ul.fc.css.lusoteca.javafx.controller.PrincipalController">
+  <top>
+    <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #2b4a6f;">
+      <padding>
+        <Insets top="8" right="12" bottom="8" left="12"/>
+      </padding>
+      <Label text="LusoTeca" style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="sessao" style="-fx-text-fill: white;"/>
+      <Button text="Sair" onAction="#sair"/>
+    </HBox>
+  </top>
+  <center>
+    <Label text="Sessão iniciada."/>
+  </center>
+</BorderPane>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Caso de uso A. O botão Entrar chama LoginController.entrar(). -->
+<StackPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="pt.ul.fc.css.lusoteca.javafx.controller.LoginController">
+  <VBox spacing="8" maxWidth="320" maxHeight="-Infinity">
+    <padding>
+      <Insets top="30" right="30" bottom="30" left="30"/>
+    </padding>
+    <Label text="LusoTeca · Funcionários" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <Label text="Email"/>
+    <TextField fx:id="email" promptText="eva.rocha@lusoteca.pt"/>
+    <Label text="Palavra-passe"/>
+    <PasswordField fx:id="palavraPasse"/>
+    <Button text="Entrar" defaultButton="true" onAction="#entrar" maxWidth="Infinity"/>
+  </VBox>
+</StackPane>

@@ -1,0 +1,46 @@
+package pt.ul.fc.css.lusoteca.javafx;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.stage.Stage;
+import pt.ul.fc.css.lusoteca.javafx.controller.Controlador;
+import pt.ul.fc.css.lusoteca.javafx.model.DataModel;
+
+/** Carrega os ecrãs (ficheiros FXML) e troca o que está na janela. */
+public class Navegacao {
+
+  private final Stage janela;
+  private final DataModel model;
+
+  public Navegacao(Stage janela, DataModel model) {
+    this.janela = janela;
+    this.model = model;
+  }
+
+  public void mostrarLogin() {
+    janela.getScene().setRoot(carregar("Login.fxml"));
+  }
+
+  public void mostrarPrincipal() {
+    janela.getScene().setRoot(carregar("Principal.fxml"));
+  }
+
+  /**
+   * Carrega um FXML da pasta view e entrega ao seu controller o modelo e a navegação. Devolve a
+   * raiz do ecrã, que se pode pôr na janela ou dentro de outro ecrã.
+   */
+  public Parent carregar(String fxml) {
+    FXMLLoader loader = new FXMLLoader(Navegacao.class.getResource("view/" + fxml));
+    Parent raiz;
+    try {
+      raiz = loader.load();
+    } catch (IOException e) {
+      throw new UncheckedIOException("Não foi possível abrir o ecrã " + fxml, e);
+    }
+    Controlador controller = loader.getController();
+    controller.init(model, this);
+    return raiz;
+  }
+}
