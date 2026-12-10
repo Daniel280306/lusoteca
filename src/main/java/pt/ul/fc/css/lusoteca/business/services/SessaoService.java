@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.ul.fc.css.lusoteca.business.dto.UtilizadorResponseDto;
 import pt.ul.fc.css.lusoteca.business.entity.Funcionario;
+import pt.ul.fc.css.lusoteca.business.entity.Socio;
 import pt.ul.fc.css.lusoteca.business.exception.NotFoundException;
 import pt.ul.fc.css.lusoteca.dataaccess.UtilizadorRepository;
 
@@ -29,5 +30,15 @@ public class SessaoService {
         .map(UtilizadorResponseDto::from)
         .orElseThrow(
             () -> new NotFoundException("Não existe nenhum funcionário com o email " + email));
+  }
+
+  /** Caso de uso M (web): o email tem de ser de um sócio. A web guarda o id na sessão HTTP. */
+  @Transactional(readOnly = true)
+  public UtilizadorResponseDto entrarSocio(String email) {
+    return utilizadorRepository
+        .findByEmail(email)
+        .filter(utilizador -> utilizador instanceof Socio)
+        .map(UtilizadorResponseDto::from)
+        .orElseThrow(() -> new NotFoundException("Não existe nenhum sócio com o email " + email));
   }
 }

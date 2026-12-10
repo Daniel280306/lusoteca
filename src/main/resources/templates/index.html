@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início — LusoTeca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <h1>LusoTeca 📚</h1>
+  <div th:if="${message}" class="message" th:text="${message}"></div>
+  <p>Sessão iniciada como <strong th:text="${nome}">sócio</strong>.</p>
+
+  <form th:action="@{/web/logout}" method="post">
+    <div class="actions">
+      <button type="submit" class="secondary">Sair</button>
+    </div>
+  </form>
+</body>
+</html>

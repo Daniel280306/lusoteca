@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — LusoTeca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <h1>LusoTeca 📚</h1>
+  <p>Área dos sócios</p>
+  <div th:if="${message}" class="message" th:text="${message}"></div>
+  <div th:if="${error}" class="error" th:text="${error}"></div>
+
+  <form th:action="@{/web/login}" method="post">
+    <div>
+      <label for="email">Email</label>
+      <br/>
+      <input id="email" name="email" type="email" required />
+    </div>
+
+    <div>
+      <label for="palavraPasse">Palavra-passe</label>
+      <br/>
+      <input id="palavraPasse" name="palavraPasse" type="password" />
+    </div>
+
+    <div class="actions">
+      <button type="submit">Entrar</button>
+    </div>
+  </form>
+</body>
+</html>
