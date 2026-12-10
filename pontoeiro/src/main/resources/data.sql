@@ -19,3 +19,12 @@ INSERT INTO lote (membro_id, pontos, data_atribuicao, data_validade, motivo, ref
     -- Carla: todos os lotes já expiraram
     (3, 120, CURRENT_DATE - 300, CURRENT_DATE - 30, 'compra', 'enc-3001'),
     (3, 80, CURRENT_DATE - 100, CURRENT_DATE - 1, 'promocao', 'promo-02');
+
+-- Sócios da LusoTeca (fase 3): o mesmo email nos dois sistemas. Começam sem pontos, para a
+-- demonstração mostrar os pontos ganhos nas devoluções dentro do prazo. Um sócio novo no data.sql
+-- da LusoTeca tem de ser acrescentado também aqui.
+INSERT INTO membro (email, nome) VALUES
+    ('ana.silva@exemplo.pt', 'Ana Silva'),
+    ('bruno.costa@exemplo.pt', 'Bruno Costa'),
+    ('carla.mendes@exemplo.pt', 'Carla Mendes'),
+    ('diogo.ferreira@exemplo.pt', 'Diogo Ferreira');
