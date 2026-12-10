@@ -25,11 +25,17 @@ public class PrincipalController implements Controlador {
     this.navegacao = navegacao;
     Utilizador funcionario = model.getFuncionario();
     sessao.setText(funcionario.nome() + " · " + funcionario.clube());
+    abrirClubes();
   }
 
   @FXML
   private void sair() {
     model.logout();
     navegacao.mostrarLogin();
+  }
+
+  @FXML
+  private void abrirClubes() {
+    raiz.setCenter(navegacao.carregar("Clubes.fxml"));
   }
 }

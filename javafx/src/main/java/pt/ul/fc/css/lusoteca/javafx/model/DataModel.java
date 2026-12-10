@@ -1,6 +1,8 @@
 package pt.ul.fc.css.lusoteca.javafx.model;
 
 import java.util.Map;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import pt.ul.fc.css.lusoteca.javafx.api.ApiClient;
 
 /**
@@ -12,6 +14,7 @@ public class DataModel {
 
   private final ApiClient api;
   private Utilizador funcionario;
+  private final ObservableList<Clube> clubes = FXCollections.observableArrayList();
 
   public DataModel(ApiClient api) {
     this.api = api;
@@ -38,5 +41,18 @@ public class DataModel {
 
   public Utilizador getFuncionario() {
     return funcionario;
+  }
+
+  /**
+   * A lista de clubes que os ecrãs mostram. É observável: quando muda, as tabelas ligadas a ela
+   * atualizam-se sozinhas.
+   */
+  public ObservableList<Clube> getClubes() {
+    return clubes;
+  }
+
+  /** Caso de uso C. Pede os clubes à API e substitui o conteúdo da lista. */
+  public void carregarClubes() {
+    clubes.setAll(api.getLista("/api/clubes", Clube.class));
   }
 }
