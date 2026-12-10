@@ -3,16 +3,21 @@ package pt.ul.fc.css.lusoteca.presentation.web;
 import jakarta.servlet.http.HttpSession;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import pt.ul.fc.css.lusoteca.business.dto.AluguerRequestDto;
+import pt.ul.fc.css.lusoteca.business.dto.AluguerResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.ClubeResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.TituloResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.UtilizadorResponseDto;
+import pt.ul.fc.css.lusoteca.business.exception.BusinessRuleException;
 import pt.ul.fc.css.lusoteca.business.exception.NotFoundException;
+import pt.ul.fc.css.lusoteca.business.services.AluguerService;
 import pt.ul.fc.css.lusoteca.business.services.ClubeService;
 import pt.ul.fc.css.lusoteca.business.services.SessaoService;
 import pt.ul.fc.css.lusoteca.business.services.TituloService;
@@ -33,16 +38,19 @@ public class WebController {
   private final UtilizadorService utilizadorService;
   private final TituloService tituloService;
   private final ClubeService clubeService;
+  private final AluguerService aluguerService;
 
   public WebController(
       SessaoService sessaoService,
       UtilizadorService utilizadorService,
       TituloService tituloService,
-      ClubeService clubeService) {
+      ClubeService clubeService,
+      AluguerService aluguerService) {
     this.sessaoService = sessaoService;
     this.utilizadorService = utilizadorService;
     this.tituloService = tituloService;
     this.clubeService = clubeService;
+    this.aluguerService = aluguerService;
   }
 
   // ----------------- Login (M) -----------------
@@ -106,5 +114,53 @@ public class WebController {
     model.addAttribute("titulos", titulos);
     model.addAttribute("clubes", clubes);
     return "socio";
+  }
+
+  // ----------------- Levantar exemplar (R) -----------------
+  @GetMapping("/web/levantar")
+  public String levantarForm(HttpSession session) {
+    if (session.getAttribute(SOCIO_ID) == null) {
+      return "redirect:/web/login";
+    }
+    return "levantar";
+  }
+
+  /**
+   * Levanta com a reserva ou pelo código de barras. Cada formulário da página envia só um dos dois,
+   * por isso o pedido traz sempre exatamente um.
+   */
+  @PostMapping("/web/levantar")
+  public String levantar(
+      @RequestParam(value = "reservaId", required = false) Long reservaId,
+      @RequestParam(value = "codigoBarras", required = false) String codigoBarras,
+      HttpSession session,
+      RedirectAttributes ra,
+      Model model) {
+    Long socioId = (Long) session.getAttribute(SOCIO_ID);
+    if (socioId == null) {
+      return "redirect:/web/login";
+    }
+    AluguerRequestDto pedido = new AluguerRequestDto(reservaId, codigoBarras);
+    if (!pedido.isReservaOuCodigoBarras()) {
+      model.addAttribute("error", "Indique o número da reserva ou o código de barras.");
+      return "levantar";
+    }
+    try {
+      AluguerResponseDto aluguer = aluguerService.levantar(socioId, pedido);
+      ra.addFlashAttribute(
+          "message",
+          "Levantou o exemplar "
+              + aluguer.codigoBarras()
+              + ". Devolva-o até "
+              + aluguer.dataPrevistaDevolucao()
+              + ".");
+      return "redirect:/web/socio";
+    } catch (NotFoundException | BusinessRuleException ex) {
+      model.addAttribute("error", ex.getMessage());
+      return "levantar";
+    } catch (OptimisticLockingFailureException ex) {
+      model.addAttribute("error", "O exemplar foi alterado por outro pedido. Tente novamente.");
+      return "levantar";
+    }
   }
 }

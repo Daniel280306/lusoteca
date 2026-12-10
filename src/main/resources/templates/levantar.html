@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Levantar exemplar — LusoTeca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <h1>Levantar exemplar</h1>
+  <div th:if="${error}" class="error" th:text="${error}">Erro</div>
+
+  <h2>Com reserva</h2>
+  <form th:action="@{/web/levantar}" method="post">
+    <div>
+      <label for="reservaId">Número da reserva</label>
+      <br/>
+      <input id="reservaId" name="reservaId" type="number" min="1" step="1" required />
+    </div>
+
+    <div class="actions">
+      <button type="submit">Levantar</button>
+    </div>
+  </form>
+
+  <h2>Sem reserva</h2>
+  <form th:action="@{/web/levantar}" method="post">
+    <div>
+      <label for="codigoBarras">Código de barras do exemplar</label>
+      <br/>
+      <input id="codigoBarras" name="codigoBarras" type="text" maxlength="255" required />
+    </div>
+
+    <div class="actions">
+      <button type="submit">Levantar</button>
+    </div>
+  </form>
+
+  <p class="actions"><a class="btn" th:href="@{/web}">← Voltar ao início</a></p>
+</body>
+</html>

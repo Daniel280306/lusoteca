@@ -8,6 +8,7 @@
 </head>
 <body>
   <h1>Os meus dados</h1>
+  <div th:if="${message}" class="message" th:text="${message}"></div>
 
   <table>
     <tr><th>Nome</th><td th:text="${socio.nome}">Nome</td></tr>
