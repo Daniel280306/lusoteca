@@ -8,6 +8,7 @@
 </head>
 <body>
   <h1>Clubes 🏠</h1>
+  <div th:if="${error}" class="error" th:text="${error}">Erro</div>
 
   <div th:if="${#lists.isEmpty(clubes)}">
     <p>Ainda não há clubes.</p>
@@ -19,6 +20,7 @@
         <th>Nome</th>
         <th>Morada</th>
         <th>Horário</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -26,6 +28,7 @@
         <td th:text="${c.nome}"></td>
         <td th:text="${c.morada}"></td>
         <td th:text="${c.horario}"></td>
+        <td><a class="btn" th:href="@{/web/clubes/{id}/catalogo(id=${c.id})}">Ver catálogo</a></td>
       </tr>
     </tbody>
   </table>

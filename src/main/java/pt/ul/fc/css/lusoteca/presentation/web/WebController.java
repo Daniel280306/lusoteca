@@ -7,6 +7,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -172,5 +173,23 @@ public class WebController {
     }
     model.addAttribute("clubes", clubeService.listar());
     return "clubes";
+  }
+
+  // ----------------- Catálogo disponível de um clube (O) -----------------
+  @GetMapping("/web/clubes/{id}/catalogo")
+  public String catalogo(
+      @PathVariable("id") Long id, HttpSession session, RedirectAttributes ra, Model model) {
+    if (session.getAttribute(SOCIO_ID) == null) {
+      return "redirect:/web/login";
+    }
+    try {
+      model.addAttribute("clube", clubeService.obter(id));
+      // Só os títulos com pelo menos um exemplar DISPONIVEL neste clube.
+      model.addAttribute("titulos", tituloService.listar(id, null, true));
+      return "catalogo";
+    } catch (NotFoundException ex) {
+      ra.addFlashAttribute("error", ex.getMessage());
+      return "redirect:/web/clubes";
+    }
   }
 }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo — LusoTeca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <h1 th:text="'Catálogo — ' + ${clube.nome}">Catálogo</h1>
+  <p>Títulos com exemplares disponíveis neste clube.</p>
+
+  <div th:if="${#lists.isEmpty(titulos)}">
+    <p>Não há títulos disponíveis neste clube.</p>
+  </div>
+
+  <table th:if="${!#lists.isEmpty(titulos)}">
+    <thead>
+      <tr>
+        <th>Título</th>
+        <th>Tipo</th>
+        <th>Editora</th>
+        <th>Ano</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="t : ${titulos}">
+        <td th:text="${t.nome}"></td>
+        <td th:text="${t.tipo}"></td>
+        <td th:text="${t.editora}"></td>
+        <td th:text="${t.anoPublicacao}"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="actions">
+    <a class="btn" th:href="@{/web/clubes}">← Voltar aos clubes</a>
+    <a class="btn" th:href="@{/web}">Início</a>
+  </p>
+</body>
+</html>
