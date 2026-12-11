@@ -13,6 +13,9 @@
 INSERT INTO subscricao (nome, max_alugueres, prazo_dias) VALUES ('BASE', 2, 14);
 INSERT INTO subscricao (nome, max_alugueres, prazo_dias) VALUES ('PLUS', 5, 21);
 
+-- Pontos de cada evento (decisão 17): mudar os valores ou acrescentar eventos é só mudar dados
+INSERT INTO regra_pontos (evento, pontos, meses_validade) VALUES ('DEVOLUCAO_NO_PRAZO', 10, 12);
+
 -- Clubes
 INSERT INTO clube (nome, morada, latitude, longitude, horario)
 VALUES ('LusoTeca Lisboa', 'Rua da Prata 120, Lisboa', 38.7101, -9.1366, '10h-20h');
