@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import pt.ul.fc.css.lusoteca.javafx.controller.Controlador;
 import pt.ul.fc.css.lusoteca.javafx.model.DataModel;
@@ -13,6 +14,9 @@ public class Navegacao {
 
   private final Stage janela;
   private final DataModel model;
+
+  /** O BorderPane do ecrã principal; os ecrãs do menu aparecem no seu centro. */
+  private BorderPane areaPrincipal;
 
   public Navegacao(Stage janela, DataModel model) {
     this.janela = janela;
@@ -25,6 +29,16 @@ public class Navegacao {
 
   public void mostrarPrincipal() {
     janela.getScene().setRoot(carregar("Principal.fxml"));
+  }
+
+  /** Chamado pelo ecrã principal, para os outros ecrãs saberem onde aparecer. */
+  public void setAreaPrincipal(BorderPane areaPrincipal) {
+    this.areaPrincipal = areaPrincipal;
+  }
+
+  /** Mostra um ecrã no centro do ecrã principal, por baixo da barra do menu. */
+  public void mostrarNoCentro(String fxml) {
+    areaPrincipal.setCenter(carregar(fxml));
   }
 
   /**

@@ -15,6 +15,7 @@ public class DataModel {
   private final ApiClient api;
   private Utilizador funcionario;
   private final ObservableList<Clube> clubes = FXCollections.observableArrayList();
+  private ClubeDetalhe clubeAtual;
 
   public DataModel(ApiClient api) {
     this.api = api;
@@ -54,5 +55,17 @@ public class DataModel {
   /** Caso de uso C. Pede os clubes à API e substitui o conteúdo da lista. */
   public void carregarClubes() {
     clubes.setAll(api.getLista("/api/clubes", Clube.class));
+  }
+
+  /**
+   * Caso de uso D. Pede à API os detalhes do clube, com os exemplares, e guarda-o como o clube
+   * aberto, para o ecrã de detalhes o mostrar.
+   */
+  public void abrirClube(Long id) {
+    clubeAtual = api.get("/api/clubes/" + id, ClubeDetalhe.class);
+  }
+
+  public ClubeDetalhe getClubeAtual() {
+    return clubeAtual;
   }
 }

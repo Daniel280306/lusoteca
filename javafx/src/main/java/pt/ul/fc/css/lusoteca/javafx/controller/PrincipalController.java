@@ -23,6 +23,7 @@ public class PrincipalController implements Controlador {
   public void init(DataModel model, Navegacao navegacao) {
     this.model = model;
     this.navegacao = navegacao;
+    navegacao.setAreaPrincipal(raiz);
     Utilizador funcionario = model.getFuncionario();
     sessao.setText(funcionario.nome() + " · " + funcionario.clube());
     abrirClubes();
@@ -36,6 +37,6 @@ public class PrincipalController implements Controlador {
 
   @FXML
   private void abrirClubes() {
-    raiz.setCenter(navegacao.carregar("Clubes.fxml"));
+    navegacao.mostrarNoCentro("Clubes.fxml");
   }
 }
