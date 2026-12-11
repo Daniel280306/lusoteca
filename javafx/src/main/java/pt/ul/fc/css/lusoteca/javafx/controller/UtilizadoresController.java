@@ -4,11 +4,13 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseButton;
 import pt.ul.fc.css.lusoteca.javafx.Navegacao;
 import pt.ul.fc.css.lusoteca.javafx.api.ApiException;
 import pt.ul.fc.css.lusoteca.javafx.model.DataModel;
@@ -29,13 +31,16 @@ public class UtilizadoresController implements Controlador {
   @FXML private TableColumn<Utilizador, String> colunaEmail;
   @FXML private TableColumn<Utilizador, String> colunaTipo;
   @FXML private TableColumn<Utilizador, String> colunaInfo;
+  @FXML private Button verDetalhes;
 
   private DataModel model;
+  private Navegacao navegacao;
   private FilteredList<Utilizador> filtrados;
 
   @Override
   public void init(DataModel model, Navegacao navegacao) {
     this.model = model;
+    this.navegacao = navegacao;
     colunaNome.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().nome()));
     colunaEmail.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().email()));
     colunaTipo.setCellValueFactory(c -> new ReadOnlyStringWrapper(textoDoTipo(c.getValue())));
@@ -45,6 +50,13 @@ public class UtilizadoresController implements Controlador {
     // utilizadores, e o filtro só decide quais aparecem.
     filtrados = new FilteredList<>(model.getUtilizadores());
     tabela.setItems(filtrados);
+    verDetalhes.disableProperty().bind(tabela.getSelectionModel().selectedItemProperty().isNull());
+    tabela.setOnMouseClicked(
+        e -> {
+          if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) {
+            verDetalhes();
+          }
+        });
 
     filtroTipo.getItems().setAll(TODOS, SOCIOS, FUNCIONARIOS);
     filtroTipo.setValue(TODOS);
@@ -85,5 +97,20 @@ public class UtilizadoresController implements Controlador {
   /** Nos sócios mostra a subscrição; nos funcionários, o clube onde trabalham. */
   private static String subscricaoOuClube(Utilizador u) {
     return "SOCIO".equals(u.tipo()) ? u.subscricao() : u.clube();
+  }
+
+  /** Caso de uso L: abre os detalhes do utilizador selecionado. */
+  @FXML
+  private void verDetalhes() {
+    Utilizador selecionado = tabela.getSelectionModel().getSelectedItem();
+    if (selecionado == null) {
+      return;
+    }
+    try {
+      model.abrirUtilizador(selecionado.id());
+      navegacao.mostrarNoCentro("UtilizadorDetalhe.fxml");
+    } catch (ApiException e) {
+      Alertas.erro(e.getMessage());
+    }
   }
 }

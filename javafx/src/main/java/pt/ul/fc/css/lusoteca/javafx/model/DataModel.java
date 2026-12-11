@@ -1,5 +1,7 @@
 package pt.ul.fc.css.lusoteca.javafx.model;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,6 +19,10 @@ public class DataModel {
   private final ObservableList<Clube> clubes = FXCollections.observableArrayList();
   private final ObservableList<Utilizador> utilizadores = FXCollections.observableArrayList();
   private ClubeDetalhe clubeAtual;
+  private Utilizador utilizadorAtual;
+  private List<Aluguer> historicoAtual = List.of();
+  private final Map<Long, String> nomesTitulos = new HashMap<>();
+  private final Map<Long, String> nomesClubes = new HashMap<>();
 
   public DataModel(ApiClient api) {
     this.api = api;
@@ -95,5 +101,43 @@ public class DataModel {
   /** Caso de uso K. Pede os utilizadores à API e substitui o conteúdo da lista. */
   public void carregarUtilizadores() {
     utilizadores.setAll(api.getLista("/api/utilizadores", Utilizador.class));
+  }
+
+  /**
+   * Caso de uso L. Pede à API o utilizador e, se for sócio, o seu histórico de alugueres. O
+   * histórico só traz os ids do título e do clube, por isso também se pedem os títulos e os clubes,
+   * para o ecrã mostrar nomes em vez de números.
+   */
+  public void abrirUtilizador(Long id) {
+    utilizadorAtual = api.get("/api/utilizadores/" + id, Utilizador.class);
+    if ("SOCIO".equals(utilizadorAtual.tipo())) {
+      historicoAtual = api.getLista("/api/utilizadores/" + id + "/alugueres", Aluguer.class);
+      nomesTitulos.clear();
+      for (Titulo titulo : api.getLista("/api/titulos", Titulo.class)) {
+        nomesTitulos.put(titulo.id(), titulo.nome());
+      }
+      nomesClubes.clear();
+      for (Clube clube : api.getLista("/api/clubes", Clube.class)) {
+        nomesClubes.put(clube.id(), clube.nome());
+      }
+    } else {
+      historicoAtual = List.of();
+    }
+  }
+
+  public Utilizador getUtilizadorAtual() {
+    return utilizadorAtual;
+  }
+
+  public List<Aluguer> getHistoricoAtual() {
+    return historicoAtual;
+  }
+
+  public String nomeDoTitulo(Long id) {
+    return nomesTitulos.getOrDefault(id, "#" + id);
+  }
+
+  public String nomeDoClube(Long id) {
+    return nomesClubes.getOrDefault(id, "#" + id);
   }
 }
