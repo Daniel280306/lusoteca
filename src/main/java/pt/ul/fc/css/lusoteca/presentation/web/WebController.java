@@ -163,4 +163,14 @@ public class WebController {
       return "levantar";
     }
   }
+
+  // ----------------- Listar clubes (N) -----------------
+  @GetMapping("/web/clubes")
+  public String clubes(HttpSession session, Model model) {
+    if (session.getAttribute(SOCIO_ID) == null) {
+      return "redirect:/web/login";
+    }
+    model.addAttribute("clubes", clubeService.listar());
+    return "clubes";
+  }
 }
