@@ -15,6 +15,7 @@ public class DataModel {
   private final ApiClient api;
   private Utilizador funcionario;
   private final ObservableList<Clube> clubes = FXCollections.observableArrayList();
+  private final ObservableList<Utilizador> utilizadores = FXCollections.observableArrayList();
   private ClubeDetalhe clubeAtual;
 
   public DataModel(ApiClient api) {
@@ -84,5 +85,15 @@ public class DataModel {
             "longitude", longitude,
             "horario", horario);
     return api.post("/api/clubes", pedido, Clube.class);
+  }
+
+  /** A lista de utilizadores (sócios e funcionários) que o ecrã K mostra. */
+  public ObservableList<Utilizador> getUtilizadores() {
+    return utilizadores;
+  }
+
+  /** Caso de uso K. Pede os utilizadores à API e substitui o conteúdo da lista. */
+  public void carregarUtilizadores() {
+    utilizadores.setAll(api.getLista("/api/utilizadores", Utilizador.class));
   }
 }

@@ -39,4 +39,9 @@ public class PrincipalController implements Controlador {
   private void abrirClubes() {
     navegacao.mostrarNoCentro("Clubes.fxml");
   }
+
+  @FXML
+  private void abrirUtilizadores() {
+    navegacao.mostrarNoCentro("Utilizadores.fxml");
+  }
 }
