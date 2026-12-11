@@ -68,4 +68,21 @@ public class DataModel {
   public ClubeDetalhe getClubeAtual() {
     return clubeAtual;
   }
+
+  /**
+   * Caso de uso B. Envia o novo clube à API (POST /api/clubes) e devolve o clube criado, já com o
+   * id que o backend lhe deu. Se o pedido for inválido, a API responde 400 e o ApiClient lança
+   * ApiException.
+   */
+  public Clube registarClube(
+      String nome, String morada, double latitude, double longitude, String horario) {
+    Map<String, Object> pedido =
+        Map.of(
+            "nome", nome,
+            "morada", morada,
+            "latitude", latitude,
+            "longitude", longitude,
+            "horario", horario);
+    return api.post("/api/clubes", pedido, Clube.class);
+  }
 }

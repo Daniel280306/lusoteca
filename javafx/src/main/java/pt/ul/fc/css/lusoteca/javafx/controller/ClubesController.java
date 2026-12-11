@@ -69,4 +69,10 @@ public class ClubesController implements Controlador {
       Alertas.erro(e.getMessage());
     }
   }
+
+  /** Caso de uso B: abre o formulário de registo de um clube. */
+  @FXML
+  private void novoClube() {
+    navegacao.mostrarNoCentro("RegistarClube.fxml");
+  }
 }

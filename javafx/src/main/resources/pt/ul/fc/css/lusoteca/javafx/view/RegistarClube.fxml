@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Caso de uso B: formulário para registar um clube. Todos os campos são obrigatórios. -->
+<VBox spacing="12" maxWidth="520" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.lusoteca.javafx.controller.RegistarClubeController">
+  <padding>
+    <Insets top="12" right="12" bottom="12" left="12"/>
+  </padding>
+  <Label text="Registar clube" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+  <GridPane hgap="10" vgap="8">
+    <columnConstraints>
+      <ColumnConstraints minWidth="90"/>
+      <ColumnConstraints hgrow="ALWAYS"/>
+    </columnConstraints>
+    <Label text="Nome" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <TextField fx:id="nome" promptText="LusoTeca Coimbra" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <Label text="Morada" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <TextField fx:id="morada" promptText="Rua Ferreira Borges 50, Coimbra" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    <Label text="Latitude" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <TextField fx:id="latitude" promptText="40.2089" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <Label text="Longitude" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+    <TextField fx:id="longitude" promptText="-8.4294" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    <Label text="Horário" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+    <TextField fx:id="horario" promptText="10h-19h" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+  </GridPane>
+  <HBox spacing="10">
+    <Button text="Cancelar" cancelButton="true" onAction="#cancelar"/>
+    <Button text="Registar" defaultButton="true" onAction="#registar"/>
+  </HBox>
+</VBox>

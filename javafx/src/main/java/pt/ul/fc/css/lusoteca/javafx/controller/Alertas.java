@@ -14,4 +14,11 @@ public final class Alertas {
     alerta.setHeaderText(null);
     alerta.showAndWait();
   }
+
+  public static void info(String mensagem) {
+    Alert alerta = new Alert(Alert.AlertType.INFORMATION, mensagem, ButtonType.OK);
+    alerta.setTitle("LusoTeca");
+    alerta.setHeaderText(null);
+    alerta.showAndWait();
+  }
 }
