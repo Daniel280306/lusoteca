@@ -13,6 +13,7 @@ import javafx.scene.layout.VBox;
 import pt.ul.fc.css.lusoteca.javafx.Navegacao;
 import pt.ul.fc.css.lusoteca.javafx.model.Aluguer;
 import pt.ul.fc.css.lusoteca.javafx.model.DataModel;
+import pt.ul.fc.css.lusoteca.javafx.model.Pontos;
 import pt.ul.fc.css.lusoteca.javafx.model.Utilizador;
 
 /**
@@ -28,6 +29,8 @@ public class UtilizadorDetalheController implements Controlador {
   @FXML private Label tipo;
   @FXML private Label infoEtiqueta;
   @FXML private Label info;
+  @FXML private Label pontosEtiqueta;
+  @FXML private Label pontos;
   @FXML private VBox seccaoHistorico;
   @FXML private Label resumo;
   @FXML private TableView<Aluguer> tabela;
@@ -56,9 +59,18 @@ public class UtilizadorDetalheController implements Controlador {
     // espaço (managed = false).
     seccaoHistorico.setVisible(socio);
     seccaoHistorico.setManaged(socio);
+    // A linha dos pontos só existe nos sócios.
+    pontosEtiqueta.setVisible(socio);
+    pontosEtiqueta.setManaged(socio);
+    pontos.setVisible(socio);
+    pontos.setManaged(socio);
     if (!socio) {
       return;
     }
+    // Se o Pontoeiro estiver desligado, a LusoTeca responde na mesma, com disponivel = false.
+    Pontos p = model.getPontosAtual();
+    pontos.setText(
+        p.disponivel() ? p.saldo() + " pontos · escalão " + p.escalao() : "Saldo indisponível");
 
     resumo.setText("Histórico de alugueres (" + model.getHistoricoAtual().size() + ")");
     coluna(colunaTitulo, a -> model.nomeDoTitulo(a.tituloId()));

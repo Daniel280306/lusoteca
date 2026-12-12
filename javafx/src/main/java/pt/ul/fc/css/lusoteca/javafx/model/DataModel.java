@@ -21,6 +21,7 @@ public class DataModel {
   private ClubeDetalhe clubeAtual;
   private Utilizador utilizadorAtual;
   private List<Aluguer> historicoAtual = List.of();
+  private Pontos pontosAtual;
   private final Map<Long, String> nomesTitulos = new HashMap<>();
   private final Map<Long, String> nomesClubes = new HashMap<>();
 
@@ -112,6 +113,8 @@ public class DataModel {
     utilizadorAtual = api.get("/api/utilizadores/" + id, Utilizador.class);
     if ("SOCIO".equals(utilizadorAtual.tipo())) {
       historicoAtual = api.getLista("/api/utilizadores/" + id + "/alugueres", Aluguer.class);
+      // O saldo e o escalão vêm do Pontoeiro, através da LusoTeca (decisão 18).
+      pontosAtual = api.get("/api/utilizadores/" + id + "/pontos", Pontos.class);
       nomesTitulos.clear();
       for (Titulo titulo : api.getLista("/api/titulos", Titulo.class)) {
         nomesTitulos.put(titulo.id(), titulo.nome());
@@ -122,6 +125,7 @@ public class DataModel {
       }
     } else {
       historicoAtual = List.of();
+      pontosAtual = null;
     }
   }
 
@@ -139,5 +143,10 @@ public class DataModel {
 
   public String nomeDoClube(Long id) {
     return nomesClubes.getOrDefault(id, "#" + id);
+  }
+
+  /** O saldo e o escalão do sócio aberto; null se for funcionário. */
+  public Pontos getPontosAtual() {
+    return pontosAtual;
   }
 }
