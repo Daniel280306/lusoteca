@@ -4,6 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import pt.ul.fc.css.lusoteca.business.entity.PedidoPontoeiro;
@@ -12,9 +16,9 @@ import pt.ul.fc.css.lusoteca.dataaccess.PedidoPontoeiroRepository;
 import pt.ul.fc.css.lusoteca.integration.PontoeiroClient;
 
 /**
- * Envia ao Pontoeiro os pedidos pendentes (padrão outbox, decisão 15). É chamado logo a seguir aos
- * casos de uso que criam pedidos e, de poucos em poucos segundos, por uma tarefa periódica, que
- * repete os que falharam enquanto o Pontoeiro esteve desligado.
+ * Envia ao Pontoeiro os pedidos pendentes (padrão outbox, decisão 15). Corre logo a seguir aos
+ * casos de uso que criam pedidos (quando a sua transação termina) e, de poucos em poucos segundos,
+ * numa tarefa periódica, que repete os que falharam enquanto o Pontoeiro esteve desligado.
  *
  * <p>Não abre uma transação à volta do envio todo: cada pedido confirmado é gravado logo como
  * enviado, para uma falha a meio não deitar fora os que já passaram. Se o mesmo pedido for enviado
@@ -33,6 +37,17 @@ public class EnvioPontoeiroService {
       PedidoPontoeiroRepository pedidoRepository, PontoeiroClient pontoeiro) {
     this.pedidoRepository = pedidoRepository;
     this.pontoeiro = pontoeiro;
+  }
+
+  /**
+   * Logo a seguir a um caso de uso que criou um pedido, quando a sua transação já foi gravada
+   * (AFTER_COMMIT): assim só se envia o que está de certeza na base de dados. Corre fora dessa
+   * transação, que já terminou (NOT_SUPPORTED), e cada pedido enviado é gravado à parte.
+   */
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+  @Transactional(propagation = Propagation.NOT_SUPPORTED)
+  public void aposCasoDeUso(PedidoPontoeiroCriado evento) {
+    enviarPendentes();
   }
 
   /**
