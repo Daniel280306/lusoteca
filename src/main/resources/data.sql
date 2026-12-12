@@ -5,6 +5,7 @@
 -- O que há para experimentar:
 --   * alugueres devolvidos fora do prazo (Ana, Carla, Diogo) e dentro do prazo (Bruno, Carla);
 --   * um aluguer ainda ativo (Ana, LUSO-0002);
+--   * os alugueres ativos do Bruno para o vídeo (D3, D4, D5), no fim do ficheiro;
 --   * um exemplar em restauro (LUSO-0004) e outro com um restauro já terminado (LUSO-0008);
 --   * um exemplar reservado (LUSO-0005) e um perdido (LUSO-0010);
 --   * títulos que nunca foram alugados: Livro do Desassossego, Capitães de Abril e Azul.
@@ -40,11 +41,11 @@ VALUES ('JogoTabuleiro', 'Azul', 'Plan B Games', 2017, 2, 4, 45);
 
 -- Exemplares (version = 0 por causa do @Version)
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
-VALUES ('LUSO-0001', 'DISPONIVEL', 0, (SELECT id FROM titulo WHERE nome = 'Os Maias'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
+VALUES ('LUSO-0001', 'ALUGADO', 0, (SELECT id FROM titulo WHERE nome = 'Os Maias'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
 VALUES ('LUSO-0002', 'ALUGADO', 0, (SELECT id FROM titulo WHERE nome = 'Os Maias'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
-VALUES ('LUSO-0003', 'DISPONIVEL', 0, (SELECT id FROM titulo WHERE nome = 'Memorial do Convento'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
+VALUES ('LUSO-0003', 'ALUGADO', 0, (SELECT id FROM titulo WHERE nome = 'Memorial do Convento'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
 VALUES ('LUSO-0004', 'EM_RESTAURO', 0, (SELECT id FROM titulo WHERE nome = 'Aniki-Bóbó'), (SELECT id FROM clube WHERE nome = 'LusoTeca Lisboa'));
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
@@ -62,7 +63,7 @@ VALUES ('LUSO-0010', 'PERDIDO', 0, (SELECT id FROM titulo WHERE nome = 'Catan'),
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
 VALUES ('LUSO-0011', 'DISPONIVEL', 0, (SELECT id FROM titulo WHERE nome = 'Capitães de Abril'), (SELECT id FROM clube WHERE nome = 'LusoTeca Porto'));
 INSERT INTO exemplar (codigo_barras, estado, version, titulo_id, clube_id)
-VALUES ('LUSO-0012', 'DISPONIVEL', 0, (SELECT id FROM titulo WHERE nome = 'Os Maias'), (SELECT id FROM clube WHERE nome = 'LusoTeca Porto'));
+VALUES ('LUSO-0012', 'ALUGADO', 0, (SELECT id FROM titulo WHERE nome = 'Os Maias'), (SELECT id FROM clube WHERE nome = 'LusoTeca Porto'));
 
 -- Utilizadores (SINGLE_TABLE: sócios com subscrição, funcionários com clube)
 INSERT INTO utilizador (dtype, nome, email, subscricao_id)
@@ -96,6 +97,20 @@ VALUES ((SELECT id FROM utilizador WHERE email = 'carla.mendes@exemplo.pt'), (SE
 -- Ativo (ainda não devolvido): o exemplar LUSO-0002 está ALUGADO
 INSERT INTO aluguer (socio_id, exemplar_id, data_levantamento, data_prevista_devolucao, data_devolucao)
 VALUES ((SELECT id FROM utilizador WHERE email = 'ana.silva@exemplo.pt'), (SELECT id FROM exemplar WHERE codigo_barras = 'LUSO-0002'), DATE '2026-11-15', DATE '2026-11-29', NULL);
+
+-- Dados do vídeo: alugueres ativos do Bruno (PLUS, prazo de 21 dias). As datas são relativas ao
+-- dia em que a aplicação arranca, para os dois primeiros estarem sempre dentro do prazo.
+-- D3: devolver dentro do prazo (LUSO-0001), com o Pontoeiro ligado
+INSERT INTO aluguer (socio_id, exemplar_id, data_levantamento, data_prevista_devolucao, data_devolucao)
+VALUES ((SELECT id FROM utilizador WHERE email = 'bruno.costa@exemplo.pt'), (SELECT id FROM exemplar WHERE codigo_barras = 'LUSO-0001'), CURRENT_DATE - 3, CURRENT_DATE + 18, NULL);
+-- D5: devolver dentro do prazo (LUSO-0003), com o Pontoeiro desligado
+INSERT INTO aluguer (socio_id, exemplar_id, data_levantamento, data_prevista_devolucao, data_devolucao)
+VALUES ((SELECT id FROM utilizador WHERE email = 'bruno.costa@exemplo.pt'), (SELECT id FROM exemplar WHERE codigo_barras = 'LUSO-0003'), CURRENT_DATE - 2, CURRENT_DATE + 19, NULL);
+-- D4: devolver fora do prazo (LUSO-0012), não dá pontos
+INSERT INTO aluguer (socio_id, exemplar_id, data_levantamento, data_prevista_devolucao, data_devolucao)
+VALUES ((SELECT id FROM utilizador WHERE email = 'bruno.costa@exemplo.pt'), (SELECT id FROM exemplar WHERE codigo_barras = 'LUSO-0012'), CURRENT_DATE - 30, CURRENT_DATE - 9, NULL);
+-- D2: o Bruno levanta com a reserva ativa abaixo (LUSO-0005) ou pelo código de barras de um
+-- exemplar disponível (LUSO-0006, LUSO-0007, LUSO-0008, LUSO-0009 ou LUSO-0011)
 
 -- Reservas (decisão 6): uma ativa, que retém o LUSO-0005; uma cancelada; uma concluída
 INSERT INTO reserva (socio_id, exemplar_id, estado)
