@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pt.ul.fc.css.lusoteca.business.dto.AluguerResponseDto;
+import pt.ul.fc.css.lusoteca.business.dto.PontosResponseDto;
 import pt.ul.fc.css.lusoteca.business.dto.RegistarFuncionarioRequestDto;
 import pt.ul.fc.css.lusoteca.business.dto.RegistarSocioRequestDto;
 import pt.ul.fc.css.lusoteca.business.dto.UtilizadorResponseDto;
@@ -21,9 +22,11 @@ import pt.ul.fc.css.lusoteca.business.services.UtilizadorService;
 public class UtilizadorController {
 
   private final UtilizadorService service;
+  private final Autenticacao autenticacao;
 
-  public UtilizadorController(UtilizadorService service) {
+  public UtilizadorController(UtilizadorService service, Autenticacao autenticacao) {
     this.service = service;
+    this.autenticacao = autenticacao;
   }
 
   @PostMapping("/socios")
@@ -54,5 +57,14 @@ public class UtilizadorController {
   @GetMapping("/{id}/alugueres")
   public List<AluguerResponseDto> historico(@PathVariable Long id) {
     return service.historico(id);
+  }
+
+  /**
+   * Saldo e escalão de um sócio, pedidos ao Pontoeiro (decisão 18). Quem consulta vem do cabeçalho
+   * X-User e fica registado como autor no Pontoeiro.
+   */
+  @GetMapping("/{id}/pontos")
+  public PontosResponseDto pontos(@PathVariable Long id) {
+    return service.pontos(id, autenticacao.utilizadorId());
   }
 }

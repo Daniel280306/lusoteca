@@ -51,6 +51,22 @@ public class PontoeiroClient {
         email);
   }
 
+  /**
+   * O saldo e o escalão do membro num dia. O {@code autor} é o email de quem consulta, que o
+   * Pontoeiro regista. Se o membro não existir, o Pontoeiro responde {@code 404}.
+   */
+  public Saldo saldo(String email, LocalDate data, String autor) {
+    return restTemplate.getForObject(
+        url + "/api/membros/{email}/saldo?data={data}&autor={autor}",
+        Saldo.class,
+        email,
+        data,
+        autor);
+  }
+
+  /** A parte da resposta do saldo de que a LusoTeca precisa. */
+  public record Saldo(int saldo, String escalao) {}
+
   /** O corpo do registo de um membro na API do Pontoeiro. */
   record RegistarMembroPedido(String email, String nome) {}
 
