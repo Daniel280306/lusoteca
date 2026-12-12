@@ -40,9 +40,9 @@ import pt.ul.fc.css.lusoteca.dataaccess.TituloRepository;
 import pt.ul.fc.css.lusoteca.dataaccess.UtilizadorRepository;
 
 /**
- * Testes do caso de uso V (fase 3): os pontos de uma devolução dentro do prazo. Nos testes o
- * Pontoeiro não está a correr, por isso também se verifica que a devolução funciona sem ele e que o
- * pedido fica pendente para ser enviado mais tarde (decisão 15).
+ * Testes do caso de uso V (fase 3): os pontos de uma devolução dentro do prazo, e o registo do
+ * sócio no Pontoeiro (decisão 16). Nos testes o Pontoeiro não está a correr, por isso também se
+ * verifica que os casos de uso funcionam sem ele e que os pedidos ficam pendentes (decisão 15).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -132,6 +132,30 @@ class PontosTest {
     devolver(socio, noLimite.getId()).andExpect(status().isOk());
 
     assertEquals(1, pedidosDoAluguer(noLimite.getId()).size());
+  }
+
+  @Test
+  void registarSocioPedeORegistoNoPontoeiroMesmoComEleDesligado() throws Exception {
+    Subscricao base = subscricaoRepository.save(new Subscricao("BASE", 2, 14));
+    String email = unico() + "@exemplo.pt";
+
+    mvc.perform(
+            post("/api/utilizadores/socios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"nome\": \"Novo Sócio\", \"email\": \""
+                        + email
+                        + "\", \"subscricaoId\": "
+                        + base.getId()
+                        + "}"))
+        .andExpect(status().isCreated());
+
+    List<PedidoPontoeiro> pedidos =
+        pedidoRepository.findAll().stream().filter(p -> email.equals(p.getEmail())).toList();
+    assertEquals(1, pedidos.size());
+    assertEquals(TipoPedidoPontoeiro.REGISTAR_MEMBRO, pedidos.get(0).getTipo());
+    assertEquals("Novo Sócio", pedidos.get(0).getNome());
+    assertFalse(pedidos.get(0).isEnviado());
   }
 
   private ResultActions devolver(Socio socio, Long aluguerId) throws Exception {
