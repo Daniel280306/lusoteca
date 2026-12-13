@@ -86,32 +86,32 @@ docker compose start pontoeiro   # volta a ligar; os pontos pendentes são envia
 
 ## Casos de uso implementados
 
-O vídeo está em: _(link a acrescentar)_
+O vídeo está em: https://youtu.be/kZftrk0J8i8
 
 | UC | Interface | Descrição | Minuto do vídeo |
 |---|---|---|---|
-| A | JavaFX | Login do funcionário | |
-| B | JavaFX | Registar um clube | |
-| C | JavaFX | Listar os clubes | |
-| D | JavaFX | Detalhes de um clube (exemplares e estado de cada um) | |
-| K | JavaFX | Listar os utilizadores (filtro por tipo e pesquisa) | |
-| L | JavaFX | Detalhes de um utilizador (histórico de alugueres, saldo e escalão) | |
-| M | Web | Login do sócio | |
-| N | Web | Listar os clubes | |
-| O | Web | Catálogo disponível num clube | |
-| R | Web | Levantar um exemplar, com ou sem reserva | |
-| S | Web | Devolver um exemplar | |
-| T | Web | Detalhes do sócio (histórico, saldo e escalão) | |
-| U | Pontoeiro | API REST: registar membro, atribuir pontos, consultar saldo e escalão | |
-| V | LusoTeca | Pontos na devolução dentro do prazo | |
+| A | JavaFX | Login do funcionário | 0:00 |
+| B | JavaFX | Registar um clube | 0:33 |
+| C | JavaFX | Listar os clubes | 0:15 |
+| D | JavaFX | Detalhes de um clube (exemplares e estado de cada um) | 0:24 |
+| K | JavaFX | Listar os utilizadores (filtro por tipo e pesquisa) | 1:00 |
+| L | JavaFX | Detalhes de um utilizador (histórico de alugueres, saldo e escalão) | 1:05 (saldo atualizado: 2:45) |
+| M | Web | Login do sócio | 1:09 |
+| N | Web | Listar os clubes | 1:24 |
+| O | Web | Catálogo disponível num clube | 1:27 |
+| R | Web | Levantar um exemplar, com ou sem reserva | 1:35 (com reserva) e 1:53 (sem reserva) |
+| S | Web | Devolver um exemplar | 2:25, 3:10 e 4:00 |
+| T | Web | Detalhes do sócio (histórico, saldo e escalão) | 2:05 |
+| U | Pontoeiro | API REST: registar membro, atribuir pontos, consultar saldo e escalão | 2:25 (saldo e escalão vindos do Pontoeiro) |
+| V | LusoTeca | Pontos na devolução dentro do prazo | 2:25 (10 pontos), 3:10 (fora do prazo, sem pontos) e 4:00–5:10 (Pontoeiro desligado) |
 
 | Passo do guião | Minuto do vídeo |
 |---|---|
-| D1. JavaFX: login e casos de uso | |
-| D2. Web: login, levantamento e restantes casos de uso | |
-| D3. Devolução dentro do prazo: saldo e escalão na web e no JavaFX | |
-| D4. Devolução fora do prazo: sem pontos | |
-| D5. Pontoeiro desligado: a devolução conclui-se e os pontos chegam uma única vez | |
+| D1. JavaFX: login e casos de uso | 0:00 |
+| D2. Web: login, levantamento e restantes casos de uso | 1:09 |
+| D3. Devolução dentro do prazo: saldo e escalão na web e no JavaFX | 2:20 |
+| D4. Devolução fora do prazo: sem pontos | 3:10 |
+| D5. Pontoeiro desligado: a devolução conclui-se e os pontos chegam uma única vez | 3:25 |
 
 ## Organização
 
