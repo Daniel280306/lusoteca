@@ -167,6 +167,30 @@ public class WebController {
     }
   }
 
+  // ----------------- Devolver exemplar (S) -----------------
+  /** Volta sempre aos detalhes do sócio, que mostram o saldo e o escalão atualizados (UC V). */
+  @PostMapping("/web/alugueres/{id}/devolucao")
+  public String devolver(
+      @PathVariable("id") Long aluguerId, HttpSession session, RedirectAttributes ra) {
+    Long socioId = (Long) session.getAttribute(SOCIO_ID);
+    if (socioId == null) {
+      return "redirect:/web/login";
+    }
+    try {
+      AluguerResponseDto aluguer = aluguerService.devolver(socioId, aluguerId);
+      ra.addFlashAttribute(
+          "message",
+          "Devolveu o exemplar "
+              + aluguer.codigoBarras()
+              + (aluguer.foraDoPrazo() ? " fora do prazo." : " dentro do prazo."));
+    } catch (NotFoundException | BusinessRuleException ex) {
+      ra.addFlashAttribute("error", ex.getMessage());
+    } catch (OptimisticLockingFailureException ex) {
+      ra.addFlashAttribute("error", "O aluguer foi alterado por outro pedido. Tente novamente.");
+    }
+    return "redirect:/web/socio";
+  }
+
   // ----------------- Listar clubes (N) -----------------
   @GetMapping("/web/clubes")
   public String clubes(HttpSession session, Model model) {

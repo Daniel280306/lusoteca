@@ -9,6 +9,7 @@
 <body>
   <h1>Os meus dados</h1>
   <div th:if="${message}" class="message" th:text="${message}"></div>
+  <div th:if="${error}" class="error" th:text="${error}"></div>
 
   <table>
     <tr><th>Nome</th><td th:text="${socio.nome}">Nome</td></tr>
@@ -40,7 +41,9 @@
         <td th:text="${a.dataLevantamento}">2026-12-01</td>
         <td th:text="${a.dataPrevistaDevolucao}">2026-12-15</td>
         <td>
-          <span th:if="${a.dataDevolucao == null}">Por devolver</span>
+          <form th:if="${a.dataDevolucao == null}" th:action="@{/web/alugueres/{id}/devolucao(id=${a.id})}" method="post">
+            <button type="submit">Devolver</button>
+          </form>
           <span th:unless="${a.dataDevolucao == null}"
                 th:text="${a.dataDevolucao} + (${a.foraDoPrazo} ? ' (fora do prazo)' : '')">2026-12-10</span>
         </td>
