@@ -104,6 +104,8 @@ public class WebController {
       return "redirect:/web/login";
     }
     model.addAttribute("socio", utilizadorService.obter(socioId));
+    // O saldo vem do Pontoeiro; quem consulta é o próprio sócio (decisão 18).
+    model.addAttribute("pontos", utilizadorService.pontos(socioId, socioId));
     model.addAttribute("alugueres", utilizadorService.historico(socioId));
     // O histórico só traz os ids; os nomes servem para a tabela ser legível.
     Map<Long, String> titulos =

@@ -14,6 +14,9 @@
     <tr><th>Nome</th><td th:text="${socio.nome}">Nome</td></tr>
     <tr><th>Email</th><td th:text="${socio.email}">email</td></tr>
     <tr><th>Subscrição</th><td th:text="${socio.subscricao}">BASE</td></tr>
+    <tr th:if="${pontos.disponivel}"><th>Saldo</th><td th:text="${pontos.saldo} + ' pontos'">10 pontos</td></tr>
+    <tr th:if="${pontos.disponivel}"><th>Escalão</th><td th:text="${pontos.escalao}">BRONZE</td></tr>
+    <tr th:unless="${pontos.disponivel}"><th>Saldo</th><td>Saldo indisponível</td></tr>
   </table>
 
   <h2>Histórico de alugueres</h2>
