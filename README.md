@@ -1,12 +1,18 @@
 # LusoTeca
 
-Projeto de Construção de Sistemas de Software (2026/2027), fase 3: interfaces gráficas da LusoTeca e integração com o Pontoeiro.
+Sistema de gestão de uma rede de clubes de leitura (aluguer, reserva e devolução de exemplares), com um programa de pontos externo (Pontoeiro).
+
+Projeto académico da cadeira de **Construção de Sistemas de Software** da Licenciatura em Tecnologias de Informação, Faculdade de Ciências da Universidade de Lisboa (2026/27). Versão final (fase 3): API REST, interface web dos sócios, aplicação JavaFX dos funcionários e integração tolerante a falhas com o Pontoeiro.
+
+**Stack:** Java 17 · Spring Boot · Spring Data JPA · PostgreSQL · Thymeleaf · JavaFX · Docker Compose · JUnit · Swagger/OpenAPI
+
+▶️ **Vídeo de demonstração:** https://youtu.be/kZftrk0J8i8
 
 ## Equipa (grupo 11)
 
-- 64150 Miguel Sousa
-- 64168 Daniel Santos
-- 64129 Rodrigo Malato
+- Miguel Sousa
+- Daniel Santos
+- Rodrigo Malato
 
 ## Componentes
 
@@ -151,10 +157,3 @@ Estão em `docs/decisoes.md` (fase 3: decisões 12 a 19) e a API em `docs/api.md
 - **Tolerância a falhas (decisão 15).** A devolução grava, na mesma transação, um pedido pendente ao Pontoeiro (padrão *outbox*). O pedido é enviado logo a seguir e, se o Pontoeiro não responder, uma tarefa periódica volta a tentar até ele confirmar. A devolução nunca falha por o Pontoeiro estar desligado.
 - **Idempotência (decisão 14).** Cada atribuição leva como referência externa o id do aluguer, e o Pontoeiro tem uma restrição de unicidade sobre (membro, referência). Um pedido repetido não cria pontos novos.
 - **Os pontos são dados (decisão 17).** Os pontos e a validade de cada evento estão na tabela `regra_pontos`; mudar os valores ou acrescentar um evento não mexe no código. A LusoTeca não calcula pontos, só os copia da regra.
-
-## Entrega
-
-```bash
-git tag fase3
-git push origin fase3
-```
