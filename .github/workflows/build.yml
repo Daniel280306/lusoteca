@@ -1,0 +1,24 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: LusoTeca — testes
+        run: ./mvnw -B test
+      - name: Pontoeiro — testes
+        working-directory: pontoeiro
+        run: ./mvnw -B test
+      - name: JavaFX — compilação
+        working-directory: javafx
+        run: ../mvnw -B compile

@@ -1,5 +1,7 @@
 # LusoTeca
 
+[![build](https://github.com/Daniel280306/lusoteca/actions/workflows/build.yml/badge.svg)](https://github.com/Daniel280306/lusoteca/actions/workflows/build.yml)
+
 Sistema de gestão de uma rede de clubes de leitura (aluguer, reserva e devolução de exemplares), com um programa de pontos externo (Pontoeiro).
 
 Projeto académico da cadeira de **Construção de Sistemas de Software** da Licenciatura em Tecnologias de Informação, Faculdade de Ciências da Universidade de Lisboa (2026/27). Versão final (fase 3): API REST, interface web dos sócios, aplicação JavaFX dos funcionários e integração tolerante a falhas com o Pontoeiro.
